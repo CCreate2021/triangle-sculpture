@@ -115,6 +115,38 @@ export function startPhoto( d, canvas, { onProgress, maxSamples = 500, ledPower 
 	const body = P( { color: 0x2a2a2e, metalness: 0.6, roughness: 0.4 } );
 	for ( const l of d.leds ) {
 
+		if ( l.bulb ) {
+
+			const col = new T.Color( l.hex );
+			const p = new T.Vector3( ...l.p );
+			const globe = new T.Mesh( new T.SphereGeometry( 3, 48, 32 ), P( { color: 0xffffff, emissive: col, emissiveIntensity: 4 * ledPower, roughness: 1 } ) );
+			globe.position.copy( p );
+			globe.scale.set( 1, 1.08, 1 );
+			rig.add( globe );
+			const neck = new T.Mesh( new T.CylinderGeometry( 1.6, 1.45, 2.4, 28 ), P( { color: 0xe9e6df, roughness: 0.5 } ) );
+			neck.position.set( 0, 16.9, 0 );
+			const screw = new T.Mesh( new T.CylinderGeometry( 1.35, 1.35, 2.2, 24 ), P( { color: 0xb8b4aa, metalness: 1, roughness: 0.35 } ) );
+			screw.position.set( 0, 14.6, 0 );
+			const sock = new T.Mesh( new T.CylinderGeometry( 2, 2, 3.4, 28 ), P( { color: 0x151517, roughness: 0.6 } ) );
+			sock.position.set( 0, 12.1, 0 );
+			rig.add( neck, screw, sock );
+			// six outward-facing discs on the globe act as its light, so the scene is sampled directly
+			for ( const dir of [ [ 1, 0, 0 ], [ - 1, 0, 0 ], [ 0, 1, 0 ], [ 0, - 1, 0 ], [ 0, 0, 1 ], [ 0, 0, - 1 ] ] ) {
+
+				const n = new T.Vector3( ...dir );
+				const light = new ShapedAreaLight( col, 70 * ledPower, 4.2, 4.2 );
+				light.isCircular = true;
+				light.position.copy( p ).addScaledVector( n, 3.05 );
+				light.lookAt( light.position.clone().add( n ) );
+				rig.add( light );
+
+			}
+
+			continue;
+
+		}
+
+
 		const n = new T.Vector3( ...l.n ).normalize();
 		const p = new T.Vector3( ...l.p );
 		const col = new T.Color( l.hex );
