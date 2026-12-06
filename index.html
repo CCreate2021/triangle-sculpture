@@ -70,6 +70,25 @@ legend{padding:0;font-size:15px;font-weight:500;display:flex;justify-content:spa
 legend span{color:var(--mute);font-weight:400}
 legend .lt{color:var(--ink);font-weight:500;display:inline-flex;align-items:center;gap:10px}
 .sn{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600}
+.sbody[hidden]{display:none}
+#opts>fieldset{scroll-margin-top:calc(var(--navh,57px) + 12px)}
+@media(max-width:900px){#opts>fieldset{scroll-margin-top:calc(var(--navh,57px) + min(44svh,440px) + 8px)}}
+#opts>fieldset{padding:0;border-top:1px solid var(--line)}
+#opts>fieldset>legend{float:left;width:100%;padding:16px 4px 16px 0;cursor:pointer;align-items:center;border-radius:6px;user-select:none}
+#opts>fieldset>legend+*{clear:both}
+#opts>fieldset>legend:hover .lt{color:#fff}
+#opts>fieldset>legend:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#opts>fieldset>legend>span:last-child{margin-left:auto;margin-right:12px;text-align:right}
+#opts>fieldset>legend::after{content:'';flex:none;width:8px;height:8px;border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+#opts>fieldset.open>legend::after{transform:rotate(-135deg) translate(-2px,-1px)}
+#opts>fieldset:not(.open)>legend>span:last-child{color:var(--ink)}
+#opts>fieldset.open>legend .sn{background:var(--amber)}
+.sbody{padding:0 0 20px}
+.sbody>.choices{margin-top:0}
+.nextstep{display:inline-flex;align-items:center;gap:8px;margin-top:16px;min-height:42px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font:inherit;font-size:14px}
+.nextstep::after{content:'→'}
+.nextstep:hover{border-color:#3d3d45}
+#opts>fieldset:last-child{border-bottom:1px solid var(--line)}
 fieldset.sub{border-top:0;padding-top:4px}
 fieldset.sub legend .lt{font-weight:400;color:var(--mute);font-size:14px}
 .mats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -455,6 +474,17 @@ $('fs-panels').insertAdjacentHTML('beforeend',`<div class="pm" role="radiogroup"
 {const fs=$('fs-frame'),ch=fs.querySelector('.choices');ch.insertAdjacentHTML('beforebegin',`<div class="mats" role="radiogroup" aria-label="Rod material">${MATS.map(m=>`<span class="mat"><input type="radio" name="fmat" id="fmat-${m.v}" value="${m.v}"><label for="fmat-${m.v}"><i style="background:${m.sw}"></i>${m.label}</label></span>`).join('')}</div>`)}
 $('opts').prepend($('fs-mount'));$('opts').prepend($('fs-shape'));
 $('fs-leds').insertAdjacentHTML('afterend','<fieldset id="colfs" class="sub"><legend><span class="lt">Light colours</span><span id="lg-col"></span></legend><div id="colrows"></div></fieldset>');
+const STEPS=['shape','mount','frame','panels','leds'];let openStep=null;
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function openSt(k,scroll){openStep=k;for(const sId of STEPS){const on=sId===k,fs=$('fs-'+sId);fs.classList.toggle('open',on);fs.querySelector('legend').setAttribute('aria-expanded',on);$('sb-'+sId).hidden=!on}
+ if(k&&scroll)requestAnimationFrame(()=>$('fs-'+k).scrollIntoView({block:'start',behavior:rm?'auto':'smooth'}))}
+STEPS.forEach((k,i)=>{const fs=$('fs-'+k),lg=fs.querySelector('legend'),body=document.createElement('div');body.className='sbody';body.id='sb-'+k;
+ while(lg.nextSibling)body.appendChild(lg.nextSibling);fs.appendChild(body);if(k==='leds')body.appendChild($('colfs'));
+ const nx=document.createElement('button');nx.type='button';nx.className='nextstep';const nk=STEPS[i+1];nx.textContent=nk?'Next: '+OPTS.find(o=>o.id===nk).name:'Done, review my build';
+ nx.addEventListener('click',()=>{if(nk)openSt(nk,true);else{openSt(null);const b=document.querySelector('.cta .btn');b.scrollIntoView({block:'center',behavior:rm?'auto':'smooth'});b.focus({preventScroll:true})}});body.appendChild(nx);
+ lg.tabIndex=0;lg.setAttribute('role','button');lg.setAttribute('aria-controls','sb-'+k);
+ const tog=()=>openSt(openStep===k?null:k,false);lg.addEventListener('click',tog);lg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}})});
+openSt('shape');
 let shownLeds=0;
 function renderColors(){shownLeds=st.leds;const n=nLed();$('colrows').innerHTML=st.colors.slice(0,n).map((v,i)=>`<div class="crow" role="radiogroup" aria-label="Colour of ${n>1?'LED '+(i+1)+', '+LEDNAMES[i]:'the '+ledWord().toLowerCase()}"><span class="cl">${n>1?`<b>${i+1}</b> ${LEDNAMES[i]}`:ledWord()}<small id="cn-${i}"></small></span><div class="dots">${COLORS.map(c=>`<span class="dot"><input type="radio" name="col-${i}" id="col-${i}-${c.v}" value="${c.v}"><label for="col-${i}-${c.v}" title="${c.label}" style="--c:${c.hex};--k:${c.core}"><span class="vh">${c.label}</span></label></span>`).join('')}</div></div>`).join('')+(n>1?'<button type="button" class="same" id="sameall">Use the centre colour for all</button>':'')}
 
@@ -462,6 +492,7 @@ function sync(){
  for(const o of OPTS){$('opt-'+o.id+'-'+st[o.id]).checked=true;$('lg-'+o.id).textContent=pick(o.id).label}
  {const fc=OPTS[0].choices.find(c=>c.v===st.frame),mat=fc.mat;if(st.frame!==lastFrame||!viewMat){viewMat=mat;lastFrame=st.frame}$('fmat-'+viewMat).checked=true;for(const m of MATS)$('fmat-'+m.v).nextElementSibling.classList.toggle('has',m.v===mat);for(const c of OPTS[0].choices)$('opt-frame-'+c.v).closest('.choice').hidden=c.mat!==viewMat;$('lg-frame').textContent=MATS.find(m=>m.v===mat).label+' · '+fc.label}
  if(st.pmode==='all'){const u=uniformPanel();if(u===null){for(const c of OPTS[1].choices)$('opt-panels-'+c.v).checked=false;$('lg-panels').textContent='Mixed · pick one to apply to all'}else{$('opt-panels-'+u).checked=true;$('lg-panels').textContent=OPTS[1].choices.find(c=>c.v===u).label}}
+ $('lg-leds').textContent=pick('leds').label+' · '+(new Set(usedCols()).size===1?col(st.colors[0]).label.toLowerCase():'mixed colours');
  const mix=st.pmode==='mix';
  for(const c of OPTS[1].choices){const el=document.querySelector(`label[for=opt-panels-${c.v}] .cadd`),per=PANEL_ADD[c.v];el.textContent=!c.add?'Included':mix?'+ €'+per.toFixed(2)+' a panel':'+ '+eur(c.add)}$('pm-'+st.pmode).checked=true;$('mixui').hidden=!mix;$('painthint').hidden=!mix;
  if(mix){$('lg-panels').textContent=st.panels==='none'?'Removing panels':'Painting with '+pick('panels').label;$('pcount').textContent=panelLabel()+(new Set(actIdx().map(i=>st.pmats[i])).size>1?'':' on all '+actIdx().length);{const a=actIdx(),e=a.filter(i=>PANEL_EXT[i]).length;$('fillAll').textContent='All '+a.length;$('fillExt').textContent='Outer '+e;$('fillInt').textContent='Inner '+(a.length-e)};setHint();}
@@ -492,7 +523,7 @@ const PRESETS=[
  {name:'Prism',note:'Hex mesh outside, clear inside, colour',sw:'conic-gradient(#ff3b3b,#2fd47a,#3d7dff,#a65cff,#ff3b3b)',cfg:{frame:'steel',pmode:'mix',panels:'mesh',pmats:PANEL_EXT.map(e=>e?'mesh':'clear'),leds:'4',colors:['cool','red','blue','green']}},
  {name:'Pendant',note:'Hanging, steel and clear, cool light',sw:'linear-gradient(100deg,#5f646b,#a9aeb5 40%,#7b8087 55%,#5a5f66)',cfg:{mount:'hang',frame:'steel',panels:'clear',leds:'1',colors:['cool','cool','cool','cool']}}];
 $('plist').innerHTML=PRESETS.map((p,i)=>`<button type="button" class="preset" data-p="${i}"><i style="background:${p.sw}"></i><span><b>${p.name}</b><small>${p.note}</small></span></button>`).join('');
-document.querySelector('.trio').addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;st.pmode='all';st.panels=b.dataset.try;st.pmats=st.pmats.map(()=>st.panels);st.leds='4';sync();applyConfig();document.getElementById('configure').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+document.querySelector('.trio').addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;st.pmode='all';st.panels=b.dataset.try;st.pmats=st.pmats.map(()=>st.panels);openSt('panels');st.leds='4';sync();applyConfig();document.getElementById('configure').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 $('plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const c=PRESETS[+b.dataset.p].cfg;st=Object.assign(fresh(),{shape:st.shape},JSON.parse(JSON.stringify(c)));if(!c.pmats)st.pmats=st.pmats.map(()=>st.panels);sync();applyConfig()});
 
 /* ---------- sculpture: real model from Fusion ---------- */
