@@ -163,7 +163,7 @@ export function startPhoto( d, canvas, { onProgress, maxSamples = 500, ledPower 
 	pt.minSamples = 1;
 	pt.bounces = 8;
 	pt.transmissiveBounces = 12;
-	pt.filterGlossyFactor = 0.5;
+	pt.filterGlossyFactor = 0.8;
 	pt.tiles.set( d.tiles || 2, d.tiles || 2 );
 	pt.setScene( scene, cam );
 

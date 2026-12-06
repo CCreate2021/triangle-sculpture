@@ -402,7 +402,7 @@ let job=null,photoMod=null;const PMAX=250;
 const pstat=t=>{$('pstat').textContent=t};
 async function openPhoto(){if(!api)return;const pm=$('pmodal');pm.hidden=false;$('psave').disabled=true;$('pfinish').disabled=false;$('pbar').style.width='0';$('pclose').focus();
  pstat('Loading ray tracer…');const d=api.photoData();const W=window.__photoW||(innerWidth<700?900:1400);d.w=W;d.h=Math.round(W/d.aspect);d.tiles=1;const c=$('pcv');
- try{photoMod=photoMod||await import('./photo.js?b=7')}catch(e){pstat('Could not load the ray tracer: '+(e&&e.message||e));return}
+ try{photoMod=photoMod||await import('./photo.js?b=8')}catch(e){pstat('Could not load the ray tracer: '+(e&&e.message||e));return}
  pstat('Preparing scene…');await new Promise(r=>setTimeout(r,30));const t0=performance.now();
  try{job=photoMod.startPhoto(d,c,{maxSamples:PMAX,ledPower:d.ledPower,onProgress:(n,done)=>{const f=Math.min(1,n/PMAX);$('pbar').style.width=(f*100).toFixed(1)+'%';$('psave').disabled=n<2;
    if(done){pstat('Done. '+Math.round(n)+' passes.');$('pfinish').disabled=true;return}
