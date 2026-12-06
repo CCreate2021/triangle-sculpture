@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Triangle Light Sculpture</title>
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/examples/jsm/":"./lib/three/jsm/","three-mesh-bvh":"./lib/bvh/index.js"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;700&family=Archivo+Narrow:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -144,6 +145,7 @@ legend span{color:var(--mute);font-weight:400}
     <div class="cta">
       <a class="btn" href="#order">Request this build</a>
       <button class="btn ghost" type="button" id="renderbtn" hidden>Render HD image</button>
+      <button class="btn ghost" type="button" id="photobtn" hidden>Photo render</button>
       <button class="btn ghost" type="button" id="reset">Reset</button>
     </div>
     <p class="note">Prices and copy on this page are placeholders until launch.</p>
@@ -261,6 +263,21 @@ details p{margin:0 0 18px;color:var(--mute);max-width:62ch}
     <div class="cta"><button class="btn" type="button" id="rsave" hidden>Save image</button><button class="btn ghost" type="button" id="rclose">Close</button></div>
   </div>
 </div>
+<div class="rmodal" id="pmodal" hidden role="dialog" aria-modal="true" aria-label="Photo render">
+  <div class="rbox">
+    <div class="pwrap"><canvas id="pcv"></canvas></div>
+    <p id="pstat" aria-live="polite">Loading ray tracer…</p>
+    <div class="pbar"><i id="pbar"></i></div>
+    <div class="cta"><button class="btn" type="button" id="psave" disabled>Save image</button><button class="btn ghost" type="button" id="pfinish">Finish now</button><button class="btn ghost" type="button" id="pclose">Close</button></div>
+  </div>
+</div>
+<style>
+.pwrap{position:relative;background:#000;border-radius:4px;overflow:hidden}
+.pwrap canvas{display:block;width:100%;height:auto}
+.pbar{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin:-4px 0 12px}
+.pbar i{display:block;height:100%;width:0;background:var(--amber);transition:width .3s}
+#pstat{font-variant-numeric:tabular-nums}
+</style>
 </main>
 
 <style>
@@ -381,6 +398,25 @@ $('renderbtn').addEventListener('click',async()=>{const b=$('renderbtn');if(!api
  b.disabled=false;b.textContent='Render HD image'});
 $('rsave').addEventListener('click',async()=>{if(!lastBlob)return;if(!dl){const a=document.createElement('a');a.href=lastUrl;a.download='triangle-sculpture.jpg';document.body.appendChild(a);a.click();a.remove();return}try{await dl.save({filename:'triangle-sculpture.jpg',data:lastBlob});$('rnote').textContent='Saved.'}catch(e){const c=e&&e.code;$('rnote').textContent=c==='declined'?'Not saved.':c==='rate_limited'?'One moment, then try again.':'Saving is not available here. Right-click or long-press the image to save it.'}});
 $('rclose').addEventListener('click',closeR);
+let job=null,photoMod=null;const PMAX=400;
+const pstat=t=>{$('pstat').textContent=t};
+async function openPhoto(){if(!api)return;const pm=$('pmodal');pm.hidden=false;$('psave').disabled=true;$('pfinish').disabled=false;$('pbar').style.width='0';$('pclose').focus();
+ pstat('Loading ray tracer…');const d=api.photoData();const W=window.__photoW||(innerWidth<700?900:1600);d.w=W;d.h=Math.round(W/d.aspect);const c=$('pcv');
+ try{photoMod=photoMod||await import('./photo.js')}catch(e){pstat('Could not load the ray tracer: '+(e&&e.message||e));return}
+ pstat('Preparing scene…');await new Promise(r=>setTimeout(r,30));const t0=performance.now();
+ try{job=photoMod.startPhoto(d,c,{maxSamples:PMAX,ledPower:d.ledPower,onProgress:(n,done)=>{const f=Math.min(1,n/PMAX);$('pbar').style.width=(f*100).toFixed(1)+'%';$('psave').disabled=n<2;
+   if(done){pstat('Done. '+Math.round(n)+' passes.');$('pfinish').disabled=true;return}
+   const el=(performance.now()-t0)/1000,left=n>3?el/n*(PMAX-n):0;pstat('Rendering… pass '+Math.floor(n)+' of '+PMAX+(left?' · about '+(left<90?Math.ceil(left)+' s':Math.ceil(left/60)+' min')+' left':''))}})}
+ catch(e){pstat('The render failed: '+(e&&e.message||e));job=null}}
+function closePhoto(){if(job){job.dispose();job=null}$('pmodal').hidden=true;$('photobtn').focus()}
+$('photobtn').addEventListener('click',openPhoto);
+$('pfinish').addEventListener('click',()=>{if(job){job.stop();pstat('Stopped at pass '+Math.floor(job.samples)+'.');$('pfinish').disabled=true}});
+$('pclose').addEventListener('click',closePhoto);
+$('pmodal').addEventListener('click',e=>{if(e.target.id==='pmodal')closePhoto()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pmodal').hidden)closePhoto()});
+$('psave').addEventListener('click',()=>{const src=$('pcv'),W=src.width,H=src.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(src,0,0);
+ const fs=Math.round(W*.017);x.fillStyle='rgba(236,235,230,.92)';x.font=`500 ${fs*1.25}px Archivo,sans-serif`;x.fillText('Triangle light sculpture',fs*2,H-fs*3.6);x.fillStyle='rgba(236,235,230,.6)';x.font=`400 ${fs}px Archivo,sans-serif`;x.fillText('Im Ef · '+buildName(),fs*2,H-fs*2);
+ c.toBlob(async b=>{if(!b)return;if(dl){try{await dl.save({filename:'triangle-sculpture-photo.jpg',data:b});pstat('Saved.')}catch(e){pstat(e&&e.code==='declined'?'Not saved.':'Saving is not available here. Right-click or long-press the image to save it.')}}else{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='triangle-sculpture-photo.jpg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}},'image/jpeg',.93)});
 $('rmodal').addEventListener('click',e=>{if(e.target.id==='rmodal')closeR()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rmodal').hidden)closeR()});
 $('opts').addEventListener('change',applyConfig);
@@ -495,7 +531,11 @@ async function start(){
  const setEnv=k=>{curEnv=k;const E=ENVS[k];scene.environment=envTex(renderer,k);stage.style.background=E.bg;stage.dataset.ui=E.ui;hemi.color.setHex(E.hemi[0]);hemi.groundColor.setHex(E.hemi[1]);hemi.intensity=E.hemi[2];key.color.setHex(E.key[0]);key.intensity=E.key[1];ground.visible=E.ground!=null;if(E.ground!=null)ground.material.color.setHex(E.ground);shadow.material.opacity=E.shadow;renderer.toneMappingExposure=1};
  setEnv($('envsel').value);$('envsel').addEventListener('change',e=>setEnv(e.target.value));
  const ht=hotTex(),gt=glowTex(),ledGroup=new THREE.Group();rig.add(ledGroup);let leds=[];
- api={render(){const r=stage.getBoundingClientRect(),W=2400,H=Math.round(W*r.height/r.width),pr=renderer.getPixelRatio();setHov(-1);
+ api={photoData(){const P={};for(const k in parts){const g=parts[k];P[k]={pos:g.attributes.position.array,normal:g.attributes.normal.array,uv:g.attributes.uv?g.attributes.uv.array:null}}
+  const names=Object.keys(mesh).filter(k=>k.startsWith('panel:'));
+  const ledsD=LEDS[st.leds].map((p,i)=>{const lc=col(st.colors[i]),wh=lc.v==='warm'||lc.v==='cool',sat=new THREE.Color(lc.hex);if(!wh){const h={};sat.getHSL(h);sat.setHSL(h.h,1,.5)}return{p,n:LEDN[st.leds][i],hex:'#'+sat.getHexString()}});
+  return{parts:P,panelNames:names,pmat:names.map((_,i)=>st.pmode==='all'?st.panels:st.pmats[i]),borders:frames.map(f=>f.geometry.attributes.position.array),frame:st.frame,leds:ledsD,hang:st.mount==='hang',cam:{pos:cam.position.toArray(),target:ctl.target.toArray(),fov:cam.fov},env:curEnv,hexImage:hexT.image,aspect:stage.clientWidth/stage.clientHeight,ledPower:mode==='off'?0:1}},
+  render(){const r=stage.getBoundingClientRect(),W=2400,H=Math.round(W*r.height/r.width),pr=renderer.getPixelRatio();setHov(-1);
   renderer.setPixelRatio(1);renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();ctl.update();renderer.render(scene,cam);const url=cv.toDataURL('image/png');renderer.setPixelRatio(pr);fit();
   return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),g=x.createRadialGradient(W/2,H*.28,0,W/2,H*.28,Math.max(W,H)*.85);for(const[o,cl]of ENVS[curEnv].paint)g.addColorStop(o,cl);x.fillStyle=g;x.fillRect(0,0,W,H);x.drawImage(im,0,0);
    const fs=Math.round(W*.017);x.fillStyle='rgba(236,235,230,.92)';x.font=`500 ${fs*1.25}px Archivo,sans-serif`;x.fillText('Triangle light sculpture',fs*2,H-fs*3.6);x.fillStyle='rgba(236,235,230,.6)';x.font=`400 ${fs}px Archivo,sans-serif`;x.fillText('Im Ef · '+buildName(),fs*2,H-fs*2);
@@ -518,7 +558,7 @@ async function start(){
   glow=pc.map(c=>{const g=new THREE.Color(0,0,0);for(const l of leds){const d=c.clone().sub(l.pv),r=d.length(),f=d.normalize().dot(l.nv);if(f>COSA)g.add(l.hx.clone().multiplyScalar(Math.min(1.2,90*f/(r*r))))}return g});
   floor.material.color.copy(fc);
  }};
- api.apply();$('renderbtn').hidden=false;
+ api.apply();$('renderbtn').hidden=false;$('photobtn').hidden=false;
  var fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
  const ro=new ResizeObserver(fit);ro.observe(stage);fit();
  msg.textContent='';const t0=performance.now(),tv=new THREE.Vector3(),OFFC=new THREE.Color(0x6f6a60);
