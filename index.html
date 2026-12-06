@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triangle Light Sculpture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;700&family=Archivo+Narrow:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a quiet gallery shop for one hand-made object
+   IDEA a darkened gallery plinth; the sculpture is lit and you change it in place
+   PICTURE the tetrahedral frame drawn live, rotating, panels and LEDs changing with each choice
+   COLOUR gallery black ground in both themes, bone-white ink, warm LED amber accent, oak support
+   TYPE Archivo 300 large + Archivo
+   LAYOUT laptop: sculpture stage left 60%, options column right; phone: title, stage, options, sticky price bar */
+:root{color-scheme:dark;--bg:#0b0b0d;--panel:#141418;--line:#26262c;--ink:#ecebe6;--mute:#9d9ca3;--amber:#ffc977;--brass:#c79a4a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-weight:300;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,textarea,select{font:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:14px max(5vw,16px)}
+.mark{font-weight:700;font-size:18px;text-decoration:none;letter-spacing:-.01em}
+.nav nav{display:flex;gap:20px;margin-left:auto;flex-wrap:wrap}
+.nav nav a{text-decoration:none;color:var(--mute);font-size:15px;padding:10px 0}
+.nav nav a:hover{color:var(--ink)}
+</style>
+<header class="nav"><div class="wrap">
+    <a class="mark" href="#configure">Im Ef</a>
+    <nav aria-label="Main"><a href="#configure">Configure</a><a href="#details">Details</a><a href="#faq">Questions</a><a href="#order">Order</a></nav>
+</div></header>
+
+<style>
+.cfg{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+.stage{position:sticky;top:76px;border-radius:6px;background:radial-gradient(120% 80% at 50% 30%,#1d1c22 0%,#0e0e11 60%,#08080a 100%);border:1px solid var(--line);aspect-ratio:1/1;max-height:calc(100svh - 110px);width:100%;overflow:hidden;touch-action:pan-y;cursor:grab}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.loadmsg{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--mute);font-size:14px;pointer-events:none}
+.stage:active{cursor:grabbing}
+.envpick select{appearance:none;-webkit-appearance:none;background:#0b0b0dcc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ecebe6' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--ink);border:1px solid var(--line);border-radius:99px;min-height:40px;padding:0 32px 0 14px;font-size:14px;cursor:pointer}
+.stage[data-ui=light] .stagebar,.stage[data-ui=light] .loadmsg{color:#3b3a40}
+.stage[data-ui=light] .seg,.stage[data-ui=light] .envpick select{background-color:#ffffffd9;border-color:#d4d0c8;color:#1b1b1f}
+.stage[data-ui=light] .seg button{color:#55545a}
+.stage[data-ui=light] .seg button[aria-pressed=true]{background:#1b1b1f;color:#f1efea}
+.stage[data-ui=light] .envpick select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231b1b1f' stroke-width='1.5'/%3E%3C/svg%3E")}
+.stage[data-ui=light] .painthint{background:#ffffffe0;border-color:#d4d0c8;color:#1b1b1f}
+.stage[data-ui=light] .painthint b{color:#9a5b00}
+.stagebar{position:absolute;left:14px;right:14px;bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:#0b0b0dcc}
+.seg button{background:none;border:0;color:var(--mute);padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.side h1{font-size:clamp(34px,4.2vw,52px)}
+.lede{color:var(--mute);margin:12px 0 22px;max-width:44ch}
+.price{display:flex;align-items:baseline;gap:12px;margin-bottom:24px}
+.price b{font-weight:300;font-size:clamp(36px,4vw,48px);letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.price small{color:var(--mute);font-size:14px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0 20px}
+legend{padding:0;font-size:15px;font-weight:500;display:flex;justify-content:space-between;width:100%}
+legend span{color:var(--mute);font-weight:400}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:12px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.choice label{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--panel);cursor:pointer;min-height:44px;transition:border-color .15s}
+.choice label:hover{border-color:#3d3d45}
+.choice input:checked+label{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
+.choice input:focus-visible+label{outline:2px solid var(--amber);outline-offset:3px}
+.sw{height:30px;border-radius:4px;display:block}
+.cname{font-size:15px;line-height:1.2}
+.cadd{font-size:13px;color:var(--mute);white-space:nowrap}
+.crow{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;align-items:center;padding:8px 0}
+.cl{font-size:15px;line-height:1.25}
+.cl b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--mute);font-size:12px;font-weight:500;margin-right:4px}
+.cl small{display:block;color:var(--mute);font-size:13px}
+.dots{display:flex;flex-wrap:wrap;gap:4px}
+.dot{position:relative}
+.dot input{position:absolute;opacity:0;inset:0;margin:0}
+.dot label{display:block;width:36px;height:36px;border-radius:50%;cursor:pointer;background:radial-gradient(circle,var(--k) 0 22%,var(--c) 45%,color-mix(in srgb,var(--c) 30%,#0e0e11) 100%);border:2px solid transparent;outline:1px solid var(--line)}
+.dot input:checked+label{border-color:var(--bg);outline:2px solid var(--ink)}
+.dot input:focus-visible+label{outline:2px solid var(--amber);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.same{margin-top:6px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:0 16px;min-height:40px;cursor:pointer;font-size:14px}
+@media(max-width:420px){.crow{grid-template-columns:minmax(0,1fr)}}
+.pm{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pm span{position:relative}
+.pm input{position:absolute;opacity:0;inset:0;margin:0}
+.pm label{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:99px;cursor:pointer;font-size:14px;color:var(--mute)}
+.pm input:checked+label{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pm input:focus-visible+label{outline:2px solid var(--amber);outline-offset:2px}
+.reach{margin:0 0 10px}
+.hint{margin:12px 0 8px;font-size:14px;color:var(--mute)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.quick span{color:var(--mute);margin-right:4px}
+.quick button{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:0 14px;min-height:40px;cursor:pointer;font-size:14px}
+.quick button:hover{border-color:#3d3d45}
+.quick button:disabled{opacity:.4;cursor:default}
+.pcount{margin:10px 0 0;font-size:14px}
+.painthint{position:absolute;top:12px;left:50%;transform:translateX(-50%);margin:0;padding:8px 14px;border-radius:99px;background:#0b0b0dd9;border:1px solid var(--line);font-size:13px;white-space:nowrap;pointer-events:none}
+.painthint b{color:var(--amber);font-weight:500}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:99px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:500;text-decoration:none;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.mbar{display:none}
+@media(max-width:900px){
+ .cfg{grid-template-columns:minmax(0,1fr)}
+ .stage{position:relative;top:0;max-height:none}
+ .side{display:contents}
+ .head{order:-1}
+ .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom,0px));background:#0b0b0df0;border-top:1px solid var(--line)}
+ .mbar b{font-weight:400;font-size:22px;white-space:nowrap}
+ body{padding-bottom:76px}
+}
+</style>
+<main>
+<section class="band" id="configure"><div class="wrap cfg">
+  <div class="stage" id="stage" aria-label="3D preview of your Triangle sculpture. Drag to turn it, scroll or pinch to zoom." title="Drag to turn · pinch or scroll to zoom" role="img">
+    <canvas id="gl" aria-hidden="true"></canvas><p class="painthint" id="painthint" hidden>Tap a panel to make it <b id="paintname">clear</b></p><p id="loadmsg" class="loadmsg">Loading model…</p>
+    <div class="stagebar">
+      <label class="envpick" for="envsel"><span class="vh">Setting</span><select id="envsel" title="Show it in a different setting"><option value="gallery">Gallery</option><option value="living">Living room</option><option value="night">Dark room</option></select></label>
+      <div class="seg" role="group" aria-label="Light preview">
+        <button type="button" id="lp-steady" aria-pressed="true">Steady</button>
+        <button type="button" id="lp-pulse" aria-pressed="false">Pulse</button>
+        <button type="button" id="lp-off" aria-pressed="false">Off</button>
+      </div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="head">
+      <h1>Triangle light sculpture</h1>
+      <p class="lede">A three-legged star of tube and panels, about 47 cm tall, lit from inside by COB LEDs. Each one is built to order. Choose the frame, the panels, how many lights it carries and the colour of each one.</p>
+      <div class="price"><b id="price">€240</b><small id="pricesub">built to order</small></div>
+    </div>
+    <form id="opts" onsubmit="return false"></form>
+    <div class="cta">
+      <a class="btn" href="#order">Request this build</a>
+      <button class="btn ghost" type="button" id="renderbtn" hidden>Render HD image</button>
+      <button class="btn ghost" type="button" id="reset">Reset</button>
+    </div>
+    <p class="note">Prices and copy on this page are placeholders until launch.</p>
+  </div>
+</div></section>
+
+<style>
+.details{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);border-top:1px solid var(--line)}
+.details h2,.faq h2,.order h2{font-size:clamp(30px,3.4vw,42px);margin-bottom:16px}
+.details p{color:var(--mute);max-width:56ch}
+.spec{width:100%;border-collapse:collapse;font-size:15px}
+.spec th,.spec td{text-align:left;padding:12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.spec th{font-weight:400;color:var(--mute);width:38%;padding-right:16px}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.part{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px}
+.part svg{width:100%;height:70px;display:block;margin-bottom:8px}
+.part b{font-weight:500;display:block}
+.part span{font-size:14px;color:var(--mute)}
+@media(max-width:700px){.details{grid-template-columns:minmax(0,1fr)}.parts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="details"><div class="wrap details">
+  <div>
+    <h2>One frame, three choices</h2>
+    <p>The frame is a set of tubes meeting at shaped joints: one at the top, three at the feet and three at the knees. Panels sit inside each face and catch the light differently: mirror throws it back into the room, clear lets you see the LED as an object, smoked keeps it low and moody.</p>
+    <div class="parts">
+      <div class="part"><svg viewBox="0 0 120 70"><polygon points="60,6 112,64 8,64" fill="none" stroke="#c9a26b" stroke-width="5" stroke-linejoin="round"/></svg><b>Rods</b><span>Black, steel, oak, walnut or acrylic</span></div>
+      <div class="part"><svg viewBox="0 0 120 70"><defs><linearGradient id="pm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d838b"/><stop offset=".5" stop-color="#e8ecef"/><stop offset="1" stop-color="#5d636b"/></linearGradient></defs><polygon points="60,8 108,62 12,62" fill="url(#pm)"/></svg><b>Panels</b><span>Mirror, clear or smoked</span></div>
+      <div class="part"><svg viewBox="0 0 120 70"><circle cx="60" cy="32" r="30" fill="#ffc977" opacity=".18"/><rect x="44" y="40" width="32" height="20" fill="#2a2a30"/><g stroke="#4a4a52" stroke-width="2"><line x1="48" y1="44" x2="48" y2="60"/><line x1="54" y1="44" x2="54" y2="60"/><line x1="60" y1="44" x2="60" y2="60"/><line x1="66" y1="44" x2="66" y2="60"/><line x1="72" y1="44" x2="72" y2="60"/></g><circle cx="60" cy="32" r="9" fill="#fff4dc"/></svg><b>Lights</b><span>1 or 4 COB LEDs, each in its own colour</span></div>
+    </div>
+  </div>
+  <div>
+    <table class="spec">
+      <tr><th>Size</th><td>About 47 cm tall, 47 cm across</td></tr>
+      <tr><th>Form</th><td>Three-legged star: 26 tubes, 48 spacers, joint pieces and 21 panels</td></tr>
+      <tr><th>Light source</th><td>COB LEDs on finned metal heatsinks</td></tr>
+      <tr><th>Your build</th><td id="specbuild">Black tube, clear panels, 1 LED</td></tr>
+      <tr><th>Made</th><td>By hand, one at a time, by Im Ef</td></tr>
+      <tr><th>Lead time</th><td>About 3–4 weeks (placeholder)</td></tr>
+    </table>
+  </div>
+</div></section>
+
+<style>
+.faq{border-top:1px solid var(--line)}
+.faq .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(24px,4vw,64px)}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:16px 0;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:44px}
+summary::after{content:"+";color:var(--mute)}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 18px;color:var(--mute);max-width:62ch}
+@media(max-width:700px){.faq .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band faq" id="faq"><div class="wrap">
+  <div><h2>Questions</h2><p style="color:var(--mute)">Sample answers, to edit before launch.</p></div>
+  <div>
+    <details open><summary>How does ordering work?</summary><p>Configure your sculpture and send the request. I reply by email to confirm the build, the final price with shipping, and payment. Nothing is charged until you agree.</p></details>
+    <details><summary>How long does it take?</summary><p>Each piece is built after you order. Expect about three to four weeks, plus shipping.</p></details>
+    <details><summary>Where do you ship?</summary><p>Worldwide. Shipping is quoted with your order confirmation, packed in a fitted box.</p></details>
+    <details><summary>Can I ask for something not listed?</summary><p>Yes. Write it in the notes of your request: a different size, finish or number of lights. I'll tell you if it's possible and what it costs.</p></details>
+  </div>
+</div></section>
+
+<style>
+.order{border-top:1px solid var(--line);background:#0f0f12}
+.order .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.sum{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px}
+.sum dl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 14px;margin:0}
+.sum dt{color:var(--mute)}
+.sum dd{margin:0}
+.sum .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum .tot{border-top:1px solid var(--line);padding-top:12px;font-size:20px}
+.f{display:grid;gap:14px}
+.f label{display:grid;gap:6px;font-size:15px}
+.f input,.f textarea{font-size:16px;color:var(--ink);background:var(--bg);border:1px solid #3a3a42;border-radius:6px;padding:12px;min-height:48px;width:100%}
+.f textarea{min-height:110px;resize:vertical}
+.err{color:#ff9b8a;font-size:14px;min-height:1.2em;margin:0}
+.done{display:none;border:1px solid var(--amber);border-radius:6px;padding:20px}
+.done pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 Archivo,sans-serif;background:var(--bg);padding:14px;border-radius:4px;border:1px solid var(--line);margin:14px 0}
+@media(max-width:800px){.order .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band order" id="order"><div class="wrap">
+  <div>
+    <h2>Request your Triangle</h2>
+    <p style="color:var(--mute);max-width:46ch">Send your build and I'll confirm details, shipping and payment by email. This is a request, not a payment.</p>
+    <div class="sum" aria-live="polite"><dl id="sum"></dl></div>
+  </div>
+  <div>
+    <form class="f" id="req" novalidate>
+      <label for="r-name">Name<input id="r-name" name="name" autocomplete="name" required></label>
+      <label for="r-email">Email<input id="r-email" name="email" type="email" autocomplete="email" required></label>
+      <label for="r-place">City and country<input id="r-place" name="place" autocomplete="address-level2"></label>
+      <label for="r-notes">Notes<textarea id="r-notes" name="notes" placeholder="Anything you'd like changed or asked"></textarea></label>
+      <p class="err" id="r-err"></p>
+      <button class="btn" type="submit">Prepare request</button>
+    </form>
+    <div class="done" id="done">
+      <h3 style="font-size:24px">Your request is ready to send</h3>
+      <p style="color:var(--mute);margin:8px 0 0">Send it from your email to <b id="mailshow"></b>, or copy the text below.</p>
+      <pre id="reqtext"></pre>
+      <div class="cta"><a class="btn" id="mailbtn" href="#">Open in email</a><button class="btn ghost" type="button" id="copybtn">Copy text</button><button class="btn ghost" type="button" id="editbtn">Edit</button></div>
+    </div>
+  </div>
+</div></section>
+<style>
+.rmodal{position:fixed;inset:0;z-index:50;background:#000000d0;display:grid;place-items:center;padding:16px}
+.rmodal[hidden]{display:none}
+.rbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;width:min(760px,100%);max-height:calc(100svh - 32px);overflow:auto}
+.rbox img{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+.rbox p{color:var(--mute);font-size:14px;margin:12px 0}
+</style>
+<div class="rmodal" id="rmodal" hidden role="dialog" aria-modal="true" aria-label="Your rendered image">
+  <div class="rbox">
+    <img id="rimg" alt="High-quality render of your build">
+    <p id="rnote">2400 pixels wide, ready to keep or share.</p>
+    <div class="cta"><button class="btn" type="button" id="rsave" hidden>Save image</button><button class="btn ghost" type="button" id="rclose">Close</button></div>
+  </div>
+</div>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+<footer class="band"><div class="wrap">
+  <span><b style="color:var(--ink)">Im Ef</b> · light sculptures</span>
+  <span>Contact: <a id="footmail" href="#"></a></span>
+</div></footer>
+
+<div class="mbar"><b id="mprice">€240</b><a class="btn" href="#order">Request this build</a></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const ORDER_EMAIL='hello@hugemissiles.com'; // placeholder: change to your real address
+const BASE=240;
+const OPTS=[
+ {id:'frame',name:'Frame',choices:[
+  {v:'black',label:'Black',add:0,sw:'linear-gradient(135deg,#2c2d31,#0d0d0f 60%,#3a3b40)'},
+  {v:'steel',label:'Cold rolled steel',add:20,sw:'linear-gradient(100deg,#5f646b,#a9aeb5 40%,#7b8087 55%,#9ca1a8 70%,#5a5f66)'},
+  {v:'oak',label:'Oak',add:25,sw:'repeating-linear-gradient(97deg,#8e6a40 0 5px,#7d5a32 5px 7px,#88643a 7px 13px,#704f2b 13px 14px)'},
+  {v:'walnut',label:'Walnut',add:35,sw:'repeating-linear-gradient(97deg,#311d12 0 5px,#26160d 5px 7px,#372114 7px 13px,#1f120a 13px 14px)'},
+  {v:'clearacr',label:'Clear acrylic',add:30,sw:'linear-gradient(100deg,#ffffff10 0 30%,#ffffff55 38%,#ffffff12 46% 100%),#1a1d22'},
+  {v:'smokeacr',label:'Smoked acrylic',add:30,sw:'linear-gradient(100deg,#00000000 0 30%,#ffffff2a 38%,#00000000 46% 100%),linear-gradient(135deg,#3b342d,#16130f)'}]},
+ {id:'panels',name:'Panels',choices:[
+  {v:'mirror',label:'Mirror',add:30,sw:'linear-gradient(135deg,#6d737b,#eef1f3 45%,#8d939b 70%,#5d636b)'},
+  {v:'clear',label:'Clear',add:0,sw:'linear-gradient(135deg,#ffffff22,#ffffff0a),#1a1d22'},
+  {v:'smoked',label:'Smoked',add:15,sw:'linear-gradient(135deg,#3b342d,#16130f)'},
+  {v:'mesh',label:'Hex mesh',add:25,sw:`linear-gradient(#0c0c0e,#0c0c0e) top/100% 4px no-repeat,linear-gradient(#0c0c0e,#0c0c0e) bottom/100% 4px no-repeat,linear-gradient(#0c0c0e,#0c0c0e) left/4px 100% no-repeat,linear-gradient(#0c0c0e,#0c0c0e) right/4px 100% no-repeat,url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2724%27 height=%2713.86%27 viewBox=%270 0 24 13.86%27%3E%3Cpath d=%27M0 6.93h4l4-6.93h8l4 6.93h4M4 6.93l4 6.93h8l4-6.93%27 fill=%27none%27 stroke=%27%230c0c0e%27 stroke-width=%272.8%27/%3E%3C/svg%3E') 0 0/15px 8.66px,linear-gradient(135deg,#8a8378,#5e5850)`},
+  {v:'paper',label:'Paper',add:10,sw:'linear-gradient(135deg,#f6f2ea,#ddd6ca 60%,#c9c1b3)'},
+  {v:'none',label:'No panel',add:0,sw:'repeating-linear-gradient(45deg,transparent 0 6px,#26262c 6px 7px),#0e0e11'}]},
+ {id:'leds',name:'Lights',choices:[
+  {v:'1',label:'1 LED',add:0,sw:'radial-gradient(circle at 50% 50%,#fff4dc 0 6px,#ffc97755 7px,#0e0e11 18px)'},
+  {v:'4',label:'4 LEDs',add:90,sw:'radial-gradient(circle at 17% 50%,#fff4dc 0 4px,#ffc97744 5px,transparent 11px),radial-gradient(circle at 39% 50%,#fff4dc 0 4px,#ffc97744 5px,transparent 11px),radial-gradient(circle at 61% 50%,#fff4dc 0 4px,#ffc97744 5px,transparent 11px),radial-gradient(circle at 83% 50%,#fff4dc 0 4px,#ffc97744 5px,transparent 11px),#0e0e11'}]},
+ {id:'mount',name:'Mounting',choices:[
+  {v:'stand',label:'Standing',add:0,sw:"url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 30%27%3E%3Cpath d=%27M50 3L62 27H38z%27 fill=%27none%27 stroke=%27%23cfcdc6%27 stroke-width=%272%27/%3E%3Cpath d=%27M20 28h60%27 stroke=%27%2355545a%27 stroke-width=%272%27/%3E%3C/svg%3E') center/contain no-repeat,#0e0e11"},
+  {v:'hang',label:'Hanging',add:15,sw:"url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 30%27%3E%3Cpath d=%27M50 27L62 9H38z%27 fill=%27none%27 stroke=%27%23cfcdc6%27 stroke-width=%272%27/%3E%3Cpath d=%27M50 9V0%27 stroke=%27%2355545a%27 stroke-width=%271.2%27/%3E%3C/svg%3E') center/contain no-repeat,#0e0e11"}]}
+];
+const OVIEW=['mount','frame','panels','leds'].map(k=>OPTS.find(o=>o.id===k));
+const COLORS=[
+  {v:'warm',label:'Warm white',add:0,hex:'#ffc77a',core:'#fff6e2',sw:'radial-gradient(circle at 50% 50%,#fff6e2 0 5px,#ffc77a 7px,#ffc77a33 13px,#0e0e11 20px)'},
+  {v:'cool',label:'Cool white',add:0,hex:'#dce8ff',core:'#ffffff',sw:'radial-gradient(circle at 50% 50%,#ffffff 0 5px,#dce8ff 7px,#dce8ff33 13px,#0e0e11 20px)'},
+  {v:'amber',label:'Amber',add:0,hex:'#ff9a2e',core:'#ffe3c2',sw:'radial-gradient(circle at 50% 50%,#ffe3c2 0 5px,#ff9a2e 7px,#ff9a2e33 13px,#0e0e11 20px)'},
+  {v:'red',label:'Red',add:0,hex:'#ff3b3b',core:'#ffd3d0',sw:'radial-gradient(circle at 50% 50%,#ffd3d0 0 5px,#ff3b3b 7px,#ff3b3b33 13px,#0e0e11 20px)'},
+  {v:'blue',label:'Blue',add:0,hex:'#3d7dff',core:'#d9e6ff',sw:'radial-gradient(circle at 50% 50%,#d9e6ff 0 5px,#3d7dff 7px,#3d7dff33 13px,#0e0e11 20px)'},
+  {v:'green',label:'Green',add:0,hex:'#2fd47a',core:'#d6ffe7',sw:'radial-gradient(circle at 50% 50%,#d6ffe7 0 5px,#2fd47a 7px,#2fd47a33 13px,#0e0e11 20px)'},
+  {v:'violet',label:'Violet',add:0,hex:'#a65cff',core:'#efe0ff',sw:'radial-gradient(circle at 50% 50%,#efe0ff 0 5px,#a65cff 7px,#a65cff33 13px,#0e0e11 20px)'}];
+const LEDNAMES=['Centre','Wing','Wing','Wing'];
+const PANEL_NAMES=["FACE_ext_top_RIGHT", "FACE_ext_bottom_LEFT", "FACE_ext_bottom_RIGHT", "FACE_ext_top_LEFT", "FACE_int_BOTTOM", "FACE_int_TOP", "FACE_int_MIDDLE", "FACE_ext_top_RIGHT (1)", "FACE_ext_top_RIGHT (2)", "FACE_ext_bottom_LEFT (1)", "FACE_ext_bottom_LEFT (2)", "FACE_ext_bottom_RIGHT (1)", "FACE_ext_bottom_RIGHT (2)", "FACE_ext_top_LEFT (1)", "FACE_ext_top_LEFT (2)", "FACE_int_BOTTOM (1)", "FACE_int_BOTTOM (2)", "FACE_int_TOP (1)", "FACE_int_TOP (2)", "FACE_int_MIDDLE (1)", "FACE_int_MIDDLE (2)"];
+const PANEL_EXT=[1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0];
+const PANEL_ADD=Object.fromEntries(OPTS[1].choices.map(c=>[c.v,c.add/21]));
+const PWORD={mirror:'mirror',clear:'clear',smoked:'smoked',mesh:'hex mesh',paper:'paper',none:'removed'};
+const DEF={mount:'stand',frame:'black',panels:'clear',leds:'1',colors:['warm','warm','warm','warm'],pmode:'all',pmats:Array(21).fill('clear')};
+const fresh=()=>({...DEF,colors:[...DEF.colors],pmats:[...DEF.pmats]});
+let st=fresh(),undo=[],view='all';
+try{const s=JSON.parse(localStorage.getItem('triangle-cfg')||'null');if(s){for(const o of OPTS)if(o.choices.some(c=>c.v===s[o.id]))st[o.id]=s[o.id];if(Array.isArray(s.colors))s.colors.slice(0,4).forEach((v,i)=>{if(COLORS.some(c=>c.v===v))st.colors[i]=v});if(s.pmode==='mix')st.pmode='mix';if(Array.isArray(s.pmats))s.pmats.slice(0,21).forEach((v,i)=>{if(v in PANEL_ADD)st.pmats[i]=v})}}catch(e){}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>'€'+n.toLocaleString('en-IE');
+const pick=id=>OPTS.find(o=>o.id===id).choices.find(c=>c.v===st[id]);
+const panelAdd=()=>st.pmode==='all'?pick('panels').add:Math.round(st.pmats.reduce((t,v)=>t+PANEL_ADD[v],0));
+const panelLabel=()=>{if(st.pmode==='all')return pick('panels').label;const n={};for(const v of st.pmats)n[v]=(n[v]||0)+1;const k=Object.keys(n);return k.length===1?OPTS[1].choices.find(c=>c.v===k[0]).label:Object.keys(PWORD).filter(v=>n[v]).map(v=>n[v]+' '+PWORD[v]).join(', ')};
+const panelPhrase=()=>st.pmode==='all'?(st.panels==='none'?'no panels':pick('panels').label.toLowerCase()+' panels'):panelLabel().toLowerCase()+' panels';
+function setHint(){const h=$('painthint'),rm=st.panels==='none';h.firstChild.textContent=(view==='inner'?'Inner panels: tap one to ':'Tap a panel to ')+(rm?'':'make it ');$('paintname').textContent=rm?'remove it':pick('panels').label.toLowerCase()}
+const optAdd=o=>o.id==='panels'?panelAdd():pick(o.id).add;
+const optLabel=o=>o.id==='panels'?panelLabel():pick(o.id).label;
+const total=()=>BASE+OPTS.reduce((t,o)=>t+optAdd(o),0);
+const col=v=>COLORS.find(c=>c.v===v);
+const nLed=()=>+st.leds;
+const usedCols=()=>st.colors.slice(0,nLed());
+const colWords=()=>{const u=usedCols();return new Set(u).size===1?col(u[0]).label.toLowerCase()+' light':'mixed colours'};
+const buildName=()=>`${pick('frame').label} rods, ${panelPhrase()}, ${pick('leds').label}, ${colWords()}${st.mount==='hang'?', hanging':''}`;
+const colLines=()=>usedCols().map((v,i)=>`${nLed()>1?(i+1)+' · '+LEDNAMES[i]:'LED'}: ${col(v).label}`);
+
+$('opts').innerHTML=OPTS.map(o=>`<fieldset id="fs-${o.id}"><legend>${o.name}<span id="lg-${o.id}"></span></legend><div class="choices">${o.choices.map(c=>`<div class="choice"><input type="radio" name="${o.id}" id="opt-${o.id}-${c.v}" value="${c.v}"><label for="opt-${o.id}-${c.v}"><span class="sw" style="background:${c.sw}"></span><span class="cname">${c.label}</span><span class="cadd">${c.add?'+ '+eur(c.add):'Included'}</span></label></div>`).join('')}</div></fieldset>`).join('');
+$('fs-panels').insertAdjacentHTML('beforeend',`<div class="pm" role="radiogroup" aria-label="How panels are finished"><span><input type="radio" name="pmode" id="pm-all" value="all"><label for="pm-all">Same on every panel</label></span><span><input type="radio" name="pmode" id="pm-mix" value="mix"><label for="pm-mix">Mix panels</label></span></div><div id="mixui" hidden><p class="hint">Pick a finish above, then tap panels on the sculpture to change them. Pick No panel to take one out.</p><div class="pm reach" role="radiogroup" aria-label="Which panels you can tap"><span><input type="radio" name="layer" id="ly-all" value="all" checked><label for="ly-all">Whole sculpture</label></span><span><input type="radio" name="layer" id="ly-inner" value="inner"><label for="ly-inner">Inner panels only</label></span></div><div class="quick"><span>Paint</span><button type="button" data-fill="all">All 21</button><button type="button" data-fill="ext">Outer 12</button><button type="button" data-fill="int">Inner 9</button><button type="button" id="undo">Undo</button></div><p class="pcount" id="pcount"></p></div>`);
+$('opts').prepend($('fs-mount'));
+$('fs-leds').insertAdjacentHTML('afterend','<fieldset id="colfs"><legend>Light colours<span id="lg-col"></span></legend><div id="colrows"></div></fieldset>');
+let shownLeds=0;
+function renderColors(){shownLeds=nLed();$('colrows').innerHTML=st.colors.slice(0,shownLeds).map((v,i)=>`<div class="crow" role="radiogroup" aria-label="Colour of ${shownLeds>1?'LED '+(i+1)+', '+LEDNAMES[i]:'the LED'}"><span class="cl">${shownLeds>1?`<b>${i+1}</b> ${LEDNAMES[i]}`:'LED'}<small id="cn-${i}"></small></span><div class="dots">${COLORS.map(c=>`<span class="dot"><input type="radio" name="col-${i}" id="col-${i}-${c.v}" value="${c.v}"><label for="col-${i}-${c.v}" title="${c.label}" style="--c:${c.hex};--k:${c.core}"><span class="vh">${c.label}</span></label></span>`).join('')}</div></div>`).join('')+(shownLeds>1?'<button type="button" class="same" id="sameall">Use the centre colour for all</button>':'')}
+
+function sync(){
+ for(const o of OPTS){$('opt-'+o.id+'-'+st[o.id]).checked=true;$('lg-'+o.id).textContent=pick(o.id).label}
+ const mix=st.pmode==='mix';
+ for(const c of OPTS[1].choices){const el=document.querySelector(`label[for=opt-panels-${c.v}] .cadd`),per=PANEL_ADD[c.v];el.textContent=!c.add?'Included':mix?'+ €'+per.toFixed(2)+' a panel':'+ '+eur(c.add)}$('pm-'+st.pmode).checked=true;$('mixui').hidden=!mix;$('painthint').hidden=!mix;
+ if(mix){$('lg-panels').textContent=st.panels==='none'?'Removing panels':'Painting with '+pick('panels').label;$('pcount').textContent=panelLabel()+(new Set(st.pmats).size>1?'':' on all 21');setHint();$('undo').disabled=!undo.length}
+ if(shownLeds!==nLed())renderColors();
+ usedCols().forEach((v,i)=>{$('col-'+i+'-'+v).checked=true;$('cn-'+i).textContent=col(v).label});
+ $('lg-col').textContent=new Set(usedCols()).size===1?col(st.colors[0]).label:'Mixed';
+ const t=eur(total());$('price').textContent=t;$('mprice').textContent=t;
+ $('specbuild').textContent=buildName();
+ $('sum').innerHTML=`<dt>Base</dt><dd>Triangle sculpture</dd><dd class="num">${eur(BASE)}</dd>`+OVIEW.map(o=>{const a=optAdd(o);return `<dt>${o.name}</dt><dd>${esc(optLabel(o))}</dd><dd class="num">${a?'+ '+eur(a):'—'}</dd>`}).join('')+colLines().map((l,i)=>`<dt>${i?'':'Colours'}</dt><dd>${esc(l)}</dd><dd class="num">—</dd>`).join('')+`<dt class="tot">Total</dt><dd class="tot">before shipping</dd><dd class="num tot">${t}</dd>`;
+ try{localStorage.setItem('triangle-cfg',JSON.stringify(st))}catch(e){}
+}
+$('opts').addEventListener('change',e=>{const n=e.target.name;if(!n)return;if(n.startsWith('col-'))st.colors[+n.slice(4)]=e.target.value;else if(n==='layer'){view=e.target.value;setHint()}else if(n==='pmode'){if(e.target.value==='mix'&&st.pmode==='all'){st.pmats=st.pmats.map(()=>st.panels);undo=[]}st.pmode=e.target.value}else st[n]=e.target.value;sync()});
+function paint(idx){undo.push([...st.pmats]);if(undo.length>50)undo.shift();for(const i of idx)st.pmats[i]=st.panels;sync();applyConfig()}
+$('opts').addEventListener('click',e=>{const f=e.target.closest('[data-fill]');if(f){const k=f.dataset.fill;paint(st.pmats.map((_,i)=>i).filter(i=>k==='all'||(k==='ext')===!!PANEL_EXT[i]))}if(e.target.id==='undo'&&undo.length){st.pmats=undo.pop();sync();applyConfig()}});
+$('opts').addEventListener('click',e=>{if(e.target.id==='sameall'){st.colors=st.colors.map(()=>st.colors[0]);sync();applyConfig()}});
+$('reset').addEventListener('click',()=>{st=fresh();undo=[];sync()});
+
+/* ---------- sculpture: real model from Fusion ---------- */
+const stage=$('stage'),cv=$('gl'),msg=$('loadmsg');
+let mode='steady',api=null;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+for(const m of['steady','pulse','off'])$('lp-'+m).addEventListener('click',()=>{mode=m;for(const n of['steady','pulse','off'])$('lp-'+n).setAttribute('aria-pressed',n===m)});
+function applyConfig(){api&&api.apply()}
+let dl=null,lastBlob=null,lastUrl=null;
+try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
+const closeR=()=>{$('rmodal').hidden=true;$('renderbtn').focus()};
+$('renderbtn').addEventListener('click',async()=>{const b=$('renderbtn');if(!api)return;b.disabled=true;b.textContent='Rendering…';await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));
+ try{lastBlob=await api.render();if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(lastBlob);$('rimg').src=lastUrl;const canSave=!!dl||!window.claude;$('rsave').hidden=!canSave;
+  $('rnote').textContent=canSave?'2400 pixels wide, ready to keep or share.':'2400 pixels wide. Right-click or long-press the image to save it.';$('rmodal').hidden=false;$('rclose').focus()}
+ catch(e){$('rnote').textContent='';b.textContent='Render failed, try again';b.disabled=false;return}
+ b.disabled=false;b.textContent='Render HD image'});
+$('rsave').addEventListener('click',async()=>{if(!lastBlob)return;if(!dl){const a=document.createElement('a');a.href=lastUrl;a.download='triangle-sculpture.jpg';document.body.appendChild(a);a.click();a.remove();return}try{await dl.save({filename:'triangle-sculpture.jpg',data:lastBlob});$('rnote').textContent='Saved.'}catch(e){const c=e&&e.code;$('rnote').textContent=c==='declined'?'Not saved.':c==='rate_limited'?'One moment, then try again.':'Saving is not available here. Right-click or long-press the image to save it.'}});
+$('rclose').addEventListener('click',closeR);
+$('rmodal').addEventListener('click',e=>{if(e.target.id==='rmodal')closeR()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rmodal').hidden)closeR()});
+$('opts').addEventListener('change',applyConfig);
+$('reset').addEventListener('click',applyConfig);
+const BEAM=Math.PI/2,COSA=0;
+const LEDN={'1':[[0,1,0]],'4':[[0,1,0],[-0.534,0.787,0.308],[0.537,0.785,0.31],[0,0.785,-0.62]]};
+const LEDS={'1':[[0,14.575,0]],'4':[[0,14.575,0],[6.399,17.383,-3.695],[-6.399,17.382,-3.695],[0,17.382,7.39]]};
+async function loadModel(){
+ const res=await fetch('model.txt');if(!res.ok)throw new Error('HTTP '+res.status);
+ const total=+res.headers.get('Content-Length')||0,rd=res.body.getReader(),chunks=[];let got=0;
+ for(;;){const{done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;msg.textContent='Loading model… '+Math.round(got/1024)+' KB'+(total?' of '+Math.round(total/1024)+' KB':'')}
+ const raw=new Uint8Array(got);let o=0;for(const c of chunks){raw.set(c,o);o+=c.length}
+ const b64=new TextDecoder().decode(raw).trim(),bin=atob(b64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+ const ab=buf.buffer,hl=new DataView(ab).getUint32(0,true);
+ const hdr=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,4,hl))),base=4+hl;
+ const parts={};
+ for(const p of hdr.parts){
+  const q=new Uint16Array(ab,base+p.vOff,p.vCount*3),pos=new Float32Array(q.length);
+  for(let i=0;i<q.length;i++){const a=i%3;pos[i]=hdr.lo[a]+q[i]/65535*(hdr.hi[a]-hdr.lo[a])}
+  let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(ab,base+p.iOff,p.iCount),1));
+  g=g.toNonIndexed();g.computeVertexNormals();
+  if(p.name.startsWith('panel:')){const P=g.attributes.position.array,n=new THREE.Vector3(),A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3();let best=0;for(let i=0;i<P.length;i+=9){A.set(P[i],P[i+1],P[i+2]);B.set(P[i+3],P[i+4],P[i+5]).sub(A);C.set(P[i+6],P[i+7],P[i+8]).sub(A);B.cross(C);const l=B.length();if(l>best){best=l;n.copy(B)}}n.normalize();
+   const u=new THREE.Vector3().crossVectors(n,Math.abs(n.y)>.9?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0)).normalize(),v=new THREE.Vector3().crossVectors(n,u),uv=new Float32Array(P.length/3*2),t=new THREE.Vector3();
+   for(let i=0,j=0;i<P.length;i+=3,j+=2){t.set(P[i],P[i+1],P[i+2]);uv[j]=t.dot(u)/HEXW;uv[j+1]=t.dot(v)/(HEXW*HEXH)}g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.userData.basis={n,u,v}}
+  parts[p.name]=g}
+ return parts}
+const ENVS={
+ gallery:{label:'Gallery',paint:[[0,'#1d1c22'],[.6,'#0e0e11'],[1,'#08080a']],bg:'radial-gradient(120% 80% at 50% 30%,#1d1c22 0%,#0e0e11 60%,#08080a 100%)',sky:['#2a2a30','#101013','#050506'],lamps:[['#fff',60,40,90,26],['#fff',330,30,120,18],['#ffd9a0',230,70,50,14]],hemi:[0x9aa0b0,0x1a1410,.22],key:[0xffffff,.6],ground:null,shadow:.45,ui:'dark'},
+ living:{label:'Living room',paint:[[0,'#4e3a2a'],[.55,'#33251a'],[1,'#1c140d']],bg:'radial-gradient(110% 80% at 50% 25%,#4e3a2a 0%,#33251a 55%,#1c140d 100%)',sky:['#5a4330','#3a2a1f','#1e150d'],lamps:[['#ffcf8f',40,60,70,40],['#ffe2b8',380,50,40,60],['#8fa6c8',220,30,90,50]],hemi:[0xffd8a8,0x2a1a0e,.32],key:[0xffc98a,.55],ground:0x4a2f1c,shadow:.5,ui:'dark'},
+ night:{label:'Dark room',paint:[[0,'#060607'],[1,'#030304']],bg:'#030304',sky:['#060607','#030304','#020202'],lamps:[],hemi:[0x8090b0,0x050505,.035],key:[0xffffff,0],ground:0x0d0d0f,shadow:.6,ui:'dark'}};
+const envCache={};
+function envTex(renderer,k){if(envCache[k])return envCache[k];const E=ENVS[k];
+ const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,E.sky[0]);g.addColorStop(.5,E.sky[1]);g.addColorStop(1,E.sky[2]);x.fillStyle=g;x.fillRect(0,0,512,256);
+ for(const[cl,a,b,w,h]of E.lamps){x.fillStyle=cl;x.fillRect(a,b,w,h)}
+ const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;
+ const pm=new THREE.PMREMGenerator(renderer),rt=pm.fromEquirectangular(t);t.dispose();pm.dispose();return envCache[k]=rt.texture}
+const HEXH=Math.sqrt(3)/3,HEXW=2.1;
+let PAPER_BASE=null;
+function hexTex(){const r=24,hh=Math.sqrt(3)*r,W=6*r,H=2*hh,c=document.createElement('canvas');c.width=W*2;c.height=Math.round(H*2);const x=c.getContext('2d');x.scale(2,c.height/H);x.fillStyle='#000';x.fillRect(0,0,W,H);x.strokeStyle='#fff';x.lineWidth=9;x.lineJoin='round';
+ for(let col=-1;col<=4;col++)for(let row=-1;row<=2;row++){const cx=col*1.5*r,cy=row*hh+(((col%2)+2)%2?hh/2:0);x.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;x[k?'lineTo':'moveTo'](cx+r*Math.cos(a),cy+r*Math.sin(a))}x.closePath();x.stroke()}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
+function frameGeo(g,w){const{n,u,v}=g.userData.basis,P=g.attributes.position.array,t=new THREE.Vector3();let d=0;const pts=[];
+ for(let i=0;i<P.length;i+=3){t.set(P[i],P[i+1],P[i+2]);d+=t.dot(n);pts.push([t.dot(u),t.dot(v)])}d/=P.length/3;
+ pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+ for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=1e-4)lo.pop();lo.push(p)}
+ for(const p of pts.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=1e-4)up.pop();up.push(p)}
+ let h=lo.slice(0,-1).concat(up.slice(0,-1));h=h.filter((p,i)=>{const q=h[(i+1)%h.length];return Math.hypot(p[0]-q[0],p[1]-q[1])>.05});
+ const N=h.length,inn=h.map((p,i)=>{const a=h[(i-1+N)%N],b=h[(i+1)%N],e1=[p[0]-a[0],p[1]-a[1]],e2=[b[0]-p[0],b[1]-p[1]],l1=Math.hypot(...e1),l2=Math.hypot(...e2),n1=[-e1[1]/l1,e1[0]/l1],n2=[-e2[1]/l2,e2[0]/l2],k=w/Math.max(.3,1+n1[0]*n2[0]+n1[1]*n2[1]);return[p[0]+(n1[0]+n2[0])*k,p[1]+(n1[1]+n2[1])*k]});
+ const to3=q=>new THREE.Vector3().addScaledVector(u,q[0]).addScaledVector(v,q[1]).addScaledVector(n,d),pos=[];
+ for(let i=0;i<N;i++){const j=(i+1)%N,a=to3(h[i]),b=to3(h[j]),c=to3(inn[j]),e=to3(inn[i]);pos.push(...a.toArray(),...b.toArray(),...c.toArray(),...a.toArray(),...c.toArray(),...e.toArray())}
+ const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));fg.computeVertexNormals();return fg}
+function hotTex(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.95)');g.addColorStop(.5,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
+function fadeTex(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fff');g.addColorStop(.35,'#fff');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
+function glowTex(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
+ g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,'rgba(255,255,255,.85)');g.addColorStop(.45,'rgba(255,255,255,.24)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
+async function start(){
+ if(!window.THREE){msg.textContent='The 3D viewer could not load.';return}
+ PAPER_BASE=new THREE.Color(.26,.25,.23);
+ const parts=await loadModel();
+ const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ const scene=new THREE.Scene();
+ const cam=new THREE.PerspectiveCamera(32,1,1,1000);cam.position.set(62,48,72);
+ const ctl=new THREE.OrbitControls(cam,cv);ctl.target.set(0,20,0);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=55;ctl.maxDistance=180;ctl.autoRotate=!reduce;ctl.autoRotateSpeed=.9;ctl.update();
+ cv.addEventListener('pointerdown',()=>{ctl.autoRotate=false});
+ const hemi=new THREE.HemisphereLight(0x9aa0b0,0x1a1410,.22);scene.add(hemi);
+ const key=new THREE.DirectionalLight(0xffffff,.6);key.position.set(40,80,50);scene.add(key);
+ const hexT=hexTex();
+ const M={
+  frame:{black:new THREE.MeshStandardMaterial({color:0x17171a,metalness:.4,roughness:.42}),
+   steel:new THREE.MeshStandardMaterial({color:0x8d939b,metalness:1,roughness:.34}),
+   oak:new THREE.MeshStandardMaterial({color:0x7d5a32,metalness:0,roughness:.62}),
+   walnut:new THREE.MeshStandardMaterial({color:0x26160d,metalness:0,roughness:.55}),
+   clearacr:new THREE.MeshPhysicalMaterial({color:0xe8f2ff,metalness:0,roughness:.04,clearcoat:1,transparent:true,opacity:.28,depthWrite:false}),
+   smokeacr:new THREE.MeshPhysicalMaterial({color:0x2a231c,metalness:0,roughness:.06,clearcoat:1,transparent:true,opacity:.62,depthWrite:false})},
+  node:new THREE.MeshStandardMaterial({color:0x111113,metalness:.2,roughness:.6}),
+  panel:{mirror:new THREE.MeshStandardMaterial({color:0xeef1f4,metalness:1,roughness:.04,side:THREE.DoubleSide}),
+   clear:new THREE.MeshPhysicalMaterial({color:0xdfeeff,metalness:0,roughness:.05,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}),
+   smoked:new THREE.MeshPhysicalMaterial({color:0x2a231c,metalness:.1,roughness:.12,transparent:true,opacity:.62,side:THREE.DoubleSide,depthWrite:false}),
+   mesh:new THREE.MeshStandardMaterial({color:0x111113,metalness:.45,roughness:.5,alphaMap:hexT,alphaTest:.5,side:THREE.DoubleSide}),
+   paper:new THREE.MeshStandardMaterial({color:0x6e6a62,metalness:0,roughness:1,transparent:true,opacity:.86,side:THREE.FrontSide,emissive:0x000000}),
+   none:null},
+  ghost:new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.035,depthWrite:false,side:THREE.DoubleSide}),
+  ghostFrame:new THREE.MeshStandardMaterial({color:0x17171a,transparent:true,opacity:.35,depthWrite:false}),
+  holder:new THREE.MeshStandardMaterial({color:0x2b2b30,metalness:.5,roughness:.5})};
+ const rig=new THREE.Group();scene.add(rig);
+ const cables=new THREE.Group();rig.add(cables);{const cm=new THREE.MeshStandardMaterial({color:0x151517,metalness:0,roughness:.85});const c=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,160,12),cm);c.position.set(0,14.3-80,0);cables.add(c);}
+ const mesh={};for(const k in parts){mesh[k]=new THREE.Mesh(parts[k]);rig.add(mesh[k])}
+ mesh.holder&&(mesh.holder.material=M.holder);
+ const panels=Object.keys(mesh).filter(k=>k.startsWith('panel:')).map(k=>mesh[k]);
+ const lineMat=new THREE.LineBasicMaterial({color:0xffc977,depthTest:false,transparent:true});
+ const edges=panels.map(m=>{const l=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,30),lineMat);l.visible=false;l.renderOrder=10;rig.add(l);return l});
+ const frameMat=new THREE.MeshStandardMaterial({color:0x0c0c0e,metalness:.3,roughness:.55,side:THREE.DoubleSide});
+ const frames=panels.map(m=>{const f=new THREE.Mesh(frameGeo(m.geometry,.55),frameMat);f.visible=false;rig.add(f);return f});
+ const pc=panels.map(m=>{m.geometry.computeBoundingBox();return m.geometry.boundingBox.getCenter(new THREE.Vector3())});
+ const diff=panels.map(()=>({paper:M.panel.paper.clone(),smoked:M.panel.smoked.clone()}));let glow=panels.map(()=>new THREE.Color(0,0,0));
+ const pickables=[...panels,mesh.tube,mesh.node,mesh.spacer].filter(Boolean);
+ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+ const hit=e=>{const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);const h=ray.intersectObjects(view==='inner'?panels.filter((_,i)=>!PANEL_EXT[i]):pickables,false)[0];return h?panels.indexOf(h.object):-1};
+ let down=null,hov=-1;
+ const setHov=i=>{if(hov>=0)edges[hov].visible=false;hov=i;if(i>=0)edges[i].visible=true;cv.style.cursor=i>=0?'pointer':''};
+ cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
+ cv.addEventListener('pointermove',e=>{if(st.pmode!=='mix'||e.pointerType!=='mouse'||e.buttons){if(hov>=0&&st.pmode!=='mix')setHov(-1);return}setHov(hit(e))});
+ cv.addEventListener('pointerleave',()=>setHov(-1));
+ cv.addEventListener('pointerup',e=>{if(!down||st.pmode!=='mix')return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>6)return;const i=hit(e);if(i>=0){paint([i]);if(e.pointerType!=='mouse'){setHov(i);setTimeout(()=>{if(hov===i)setHov(-1)},500)}}});
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(40,48),new THREE.MeshBasicMaterial({map:glowTex(),transparent:true,opacity:.35,depthWrite:false}));floor.rotation.x=-Math.PI/2;floor.position.y=-1;scene.add(floor);
+ const shadow=new THREE.Mesh(new THREE.CircleGeometry(30,48),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.45,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-1.05;scene.add(shadow);
+ const ground=new THREE.Mesh(new THREE.CircleGeometry(160,64),new THREE.MeshStandardMaterial({color:0x444444,roughness:.8,metalness:0,transparent:true,alphaMap:fadeTex(),depthWrite:false}));ground.rotation.x=-Math.PI/2;ground.position.y=-1.1;scene.add(ground);
+ let curEnv='gallery';
+ const setEnv=k=>{curEnv=k;const E=ENVS[k];scene.environment=envTex(renderer,k);stage.style.background=E.bg;stage.dataset.ui=E.ui;hemi.color.setHex(E.hemi[0]);hemi.groundColor.setHex(E.hemi[1]);hemi.intensity=E.hemi[2];key.color.setHex(E.key[0]);key.intensity=E.key[1];ground.visible=E.ground!=null;if(E.ground!=null)ground.material.color.setHex(E.ground);shadow.material.opacity=E.shadow;renderer.toneMappingExposure=1};
+ setEnv($('envsel').value);$('envsel').addEventListener('change',e=>setEnv(e.target.value));
+ const ht=hotTex(),gt=glowTex(),ledGroup=new THREE.Group();rig.add(ledGroup);let leds=[];
+ api={render(){const r=stage.getBoundingClientRect(),W=2400,H=Math.round(W*r.height/r.width),pr=renderer.getPixelRatio();setHov(-1);
+  renderer.setPixelRatio(1);renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();ctl.update();renderer.render(scene,cam);const url=cv.toDataURL('image/png');renderer.setPixelRatio(pr);fit();
+  return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),g=x.createRadialGradient(W/2,H*.28,0,W/2,H*.28,Math.max(W,H)*.85);for(const[o,cl]of ENVS[curEnv].paint)g.addColorStop(o,cl);x.fillStyle=g;x.fillRect(0,0,W,H);x.drawImage(im,0,0);
+   const fs=Math.round(W*.017);x.fillStyle='rgba(236,235,230,.92)';x.font=`500 ${fs*1.25}px Archivo,sans-serif`;x.fillText('Triangle light sculpture',fs*2,H-fs*3.6);x.fillStyle='rgba(236,235,230,.6)';x.font=`400 ${fs}px Archivo,sans-serif`;x.fillText('Im Ef · '+buildName(),fs*2,H-fs*2);
+   c.toBlob(b=>b?res(b):rej(new Error('no image')),'image/jpeg',.93)};im.onerror=rej;im.src=url})},
+  apply(){
+  for(const k of['tube'])mesh[k]&&(mesh[k].material=M.frame[st.frame]);
+  mesh.node&&(mesh.node.material=M.node);
+  mesh.spacer&&(mesh.spacer.material=M.node);
+  const inner=st.pmode==='mix'&&view==='inner';
+  panels.forEach((m,i)=>{const v=st.pmode==='all'?st.panels:st.pmats[i];m.visible=v!=='none'||(inner&&PANEL_EXT[i]);frames[i].visible=v==='mesh'&&!(inner&&PANEL_EXT[i]);m.material=inner&&PANEL_EXT[i]?M.ghost:v==='paper'||v==='smoked'?diff[i][v]:(M.panel[v]||M.ghost)});
+  for(const k of['tube','node','spacer'])mesh[k]&&(mesh[k].material=inner?M.ghostFrame:mesh[k].material);
+  if(st.pmode!=='mix'&&hov>=0)setHov(-1);
+  const hang=st.mount==='hang';rig.rotation.z=hang?Math.PI:0;rig.position.y=hang?62:0;cables.visible=hang;floor.visible=shadow.visible=!hang;ctl.target.y=hang?40:20;
+  ledGroup.clear();const fc=new THREE.Color(0,0,0),pts=LEDS[st.leds];
+  leds=pts.map((p,i)=>{const lc=col(st.colors[i]),wh=lc.v==='warm'||lc.v==='cool',sat=new THREE.Color(lc.hex);if(!wh){const h={};sat.getHSL(h);sat.setHSL(h.h,1,.5)}const hx=sat.clone().convertSRGBToLinear(),cx=sat.clone().lerp(new THREE.Color(0xffffff),wh?.6:.12).convertSRGBToLinear();fc.add(hx.clone().multiplyScalar(1/pts.length));const nv=new THREE.Vector3(...LEDN[st.leds][i]).normalize(),pv=new THREE.Vector3(...p);const L=new THREE.SpotLight(hx,1,80,BEAM,.25,2);L.position.copy(pv).addScaledVector(nv,.4);L.target.position.copy(pv).addScaledVector(nv,10);
+   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:ht,color:hx,opacity:.8,toneMapped:false,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,transparent:true}));s.renderOrder=20;s.position.copy(pv).addScaledVector(nv,.45);s.scale.set(3.4,3.4,1);
+   const top=new THREE.MeshBasicMaterial({color:cx,toneMapped:false}),body=new THREE.MeshStandardMaterial({color:0x2a2a2e,metalness:.6,roughness:.4});
+   const core=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,.7,32),[body,top,body]);core.position.copy(pv);core.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),nv);
+   ledGroup.add(L,L.target,s,core);return{L,s,top,cx,nv,pv,hx}});
+  glow=pc.map(c=>{const g=new THREE.Color(0,0,0);for(const l of leds){const d=c.clone().sub(l.pv),r=d.length(),f=d.normalize().dot(l.nv);if(f>COSA)g.add(l.hx.clone().multiplyScalar(Math.min(1.2,90*f/(r*r))))}return g});
+  floor.material.color.copy(fc);
+ }};
+ api.apply();$('renderbtn').hidden=false;
+ var fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+ const ro=new ResizeObserver(fit);ro.observe(stage);fit();
+ msg.textContent='';const t0=performance.now(),tv=new THREE.Vector3(),OFFC=new THREE.Color(0x6f6a60);
+ renderer.setAnimationLoop(now=>{
+  const lv=mode==='off'?0:mode==='pulse'?.2+.8*Math.pow((Math.sin((now-t0)/1000*Math.PI*1.8)+1)/2,2.2):1;
+  for(const l of leds){l.L.intensity=6.5*lv;const f=Math.min(1,Math.max(0,rig.worldToLocal(tv.copy(cam.position)).sub(l.pv).normalize().dot(l.nv)*1.8+.15));l.s.material.opacity=.8*lv*f;l.top.color.copy(lv>.05?l.cx:OFFC)}
+  floor.material.opacity=.12*lv;for(let i=0;i<diff.length;i++){diff[i].paper.emissive.copy(glow[i]).multiplyScalar(1.5*lv).add(PAPER_BASE);diff[i].smoked.emissive.copy(glow[i]).multiplyScalar(.3*lv)}ctl.update();renderer.render(scene,cam)});
+}
+start().catch(e=>{msg.textContent='The model could not load ('+e.message+').'});
+
+/* ---------- order request ---------- */
+$('mailshow').textContent=ORDER_EMAIL;$('footmail').textContent=ORDER_EMAIL;$('footmail').href='mailto:'+ORDER_EMAIL;
+$('req').addEventListener('submit',e=>{
+ e.preventDefault();
+ const name=$('r-name').value.trim(),email=$('r-email').value.trim(),place=$('r-place').value.trim(),notes=$('r-notes').value.trim();
+ if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$('r-err').textContent=!name?'Please add your name.':'Please add a valid email address.';return}
+ $('r-err').textContent='';
+ const lines=['Triangle light sculpture: build request','',...OVIEW.map(o=>`${o.name}: ${optLabel(o)}`),...(st.pmode==='mix'?['','Panel by panel:',...PANEL_NAMES.map((n,i)=>`  ${n}: ${st.pmats[i]}`),'']:[]),...colLines(),`Price: ${eur(total())} before shipping`,'',`Name: ${name}`,`Email: ${email}`];
+ if(place)lines.push(`Location: ${place}`);if(notes)lines.push('',`Notes: ${notes}`);
+ const txt=lines.join('\n');
+ $('reqtext').textContent=txt;
+ $('mailbtn').href='mailto:'+ORDER_EMAIL+'?subject='+encodeURIComponent('Triangle request: '+buildName())+'&body='+encodeURIComponent(txt);
+ $('req').style.display='none';$('done').style.display='block';$('done').scrollIntoView({block:'nearest'});
+});
+$('copybtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('reqtext').textContent);$('copybtn').textContent='Copied'}catch(err){$('copybtn').textContent='Select the text to copy'}setTimeout(()=>$('copybtn').textContent='Copy text',2200)});
+$('editbtn').addEventListener('click',()=>{$('done').style.display='none';$('req').style.display='grid'});
+sync();
+}
+</script>
+</body>
+</html>
