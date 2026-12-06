@@ -39,7 +39,7 @@ button,input,textarea,select{font:inherit}
 </style>
 <header class="nav"><div class="wrap">
     <a class="mark" href="#configure">Im Ef</a>
-    <nav aria-label="Main"><a href="#configure">Configure</a><a href="#details">Details</a><a href="#faq">Questions</a><a href="#order">Order</a></nav>
+    <nav aria-label="Main"><a href="#configure">Configure</a><a href="#light">Light</a><a href="#details">Details</a><a href="#faq">Questions</a><a href="#order">Order</a></nav>
 </div></header>
 
 <style>
@@ -68,6 +68,19 @@ button,input,textarea,select{font:inherit}
 fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0 20px}
 legend{padding:0;font-size:15px;font-weight:500;display:flex;justify-content:space-between;width:100%}
 legend span{color:var(--mute);font-weight:400}
+legend .lt{color:var(--ink);font-weight:500;display:inline-flex;align-items:center;gap:10px}
+.sn{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600}
+fieldset.sub{border-top:0;padding-top:4px}
+fieldset.sub legend .lt{font-weight:400;color:var(--mute);font-size:14px}
+.cnote{font-size:13px;line-height:1.3;color:#bdbcc2}
+.presets{margin:0 0 22px}
+.ptitle{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.preset{display:flex;gap:10px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;color:var(--ink);cursor:pointer;min-height:56px;font:inherit}
+.preset:hover{border-color:#3d3d45}
+.preset i{flex:none;width:34px;height:34px;border-radius:4px}
+.preset b{display:block;font-weight:500;font-size:15px}
+.preset small{display:block;font-size:12.5px;color:var(--mute);line-height:1.3}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:12px}
 .choice{position:relative}
 .choice input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
@@ -111,15 +124,19 @@ legend span{color:var(--mute);font-weight:400}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:99px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:500;text-decoration:none;cursor:pointer}
 .btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
 .note{font-size:13px;color:var(--mute);margin-top:14px}
-.mbar{display:none}
+@media(max-width:600px){.nav .wrap{flex-wrap:nowrap;gap:12px}.nav nav{gap:12px}.nav nav a{font-size:14px}.mark{font-size:17px}
+ .stagebar{left:10px;right:10px;bottom:8px}.seg button{padding:6px 10px;min-height:36px;font-size:13px}.envpick select{min-height:36px;font-size:13px;padding:0 28px 0 12px}}
+.mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;align-items:center;gap:16px;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom,0px));background:#0b0b0df0;border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+.mbar .mb{flex:1;min-width:0;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbar .mb strong{color:var(--ink);font-weight:500;margin-right:8px}
+.mbar b{font-weight:400;font-size:22px;white-space:nowrap;font-variant-numeric:tabular-nums}
+body{padding-bottom:76px}
+@media(max-width:700px){.mbar .mb{display:none}.mbar{justify-content:space-between}}
 @media(max-width:900px){
  .cfg{grid-template-columns:minmax(0,1fr)}
- .stage{position:relative;top:0;max-height:none}
+ .stage{position:sticky;top:var(--navh,57px);z-index:5;aspect-ratio:auto;height:min(44svh,440px);max-height:none}
  .side{display:contents}
  .head{order:-1}
- .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom,0px));background:#0b0b0df0;border-top:1px solid var(--line)}
- .mbar b{font-weight:400;font-size:22px;white-space:nowrap}
- body{padding-bottom:76px}
 }
 </style>
 <main>
@@ -138,9 +155,10 @@ legend span{color:var(--mute);font-weight:400}
   <div class="side">
     <div class="head">
       <h1>Triangle light sculpture</h1>
-      <p class="lede">A three-legged star of tube and panels, about 47 cm tall, lit from inside by COB LEDs. Each one is built to order. Choose the frame, the panels, how many lights it carries and the colour of each one.</p>
+      <p class="lede">A three-legged star of rods and panels, about 47 cm tall, lit from inside by bare COB LEDs. Built to order. Start from a look, or choose every part yourself.</p>
       <div class="price"><b id="price">€240</b><small id="pricesub">built to order</small></div>
     </div>
+    <div class="presets"><p class="ptitle">Start from a look</p><div class="plist" id="plist"></div></div>
     <form id="opts" onsubmit="return false"></form>
     <div class="cta">
       <a class="btn" href="#order">Request this build</a>
@@ -166,22 +184,47 @@ legend span{color:var(--mute);font-weight:400}
 .part span{font-size:14px;color:var(--mute)}
 @media(max-width:700px){.details{grid-template-columns:minmax(0,1fr)}.parts{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>
+.three{border-top:1px solid var(--line)}
+.three h2{font-size:clamp(30px,3.4vw,42px);margin-bottom:10px}
+.three .intro{color:var(--mute);max-width:60ch;margin:0 0 28px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px);margin:0;padding:0;list-style:none}
+.trio figure{margin:0}
+.trio img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#050506}
+.trio figcaption{margin-top:12px}
+.trio b{display:block;font-weight:500;font-size:17px}
+.trio span{display:block;color:var(--mute);font-size:15px;margin:2px 0 8px}
+.trybtn{background:none;border:1px solid var(--line);color:var(--ink);border-radius:99px;min-height:40px;padding:0 16px;cursor:pointer;font-size:14px}
+.trybtn:hover{border-color:#3d3d45}
+@media(max-width:700px){.trio{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band three" id="light"><div class="wrap">
+  <h2>The panels shape the light</h2>
+  <p class="intro">The LEDs inside are bare and bright. What you put in the faces decides how that light reaches the room. Same sculpture, same four warm lights, three panel finishes:</p>
+  <ul class="trio">
+    <li><figure><img src="img/light-clear.jpg" alt="Sculpture with clear panels, the four LEDs visible inside" loading="lazy" width="900" height="900"><figcaption><b>Clear</b><span>The LEDs read as objects. Sharp, sparkly, architectural.</span><button type="button" class="trybtn" data-try="clear">Try clear</button></figcaption></figure></li>
+    <li><figure><img src="img/light-paper.jpg" alt="Sculpture with paper panels glowing evenly" loading="lazy" width="900" height="900"><figcaption><b>Paper</b><span>The whole form glows. Soft, warm, hides the LEDs.</span><button type="button" class="trybtn" data-try="paper">Try paper</button></figcaption></figure></li>
+    <li><figure><img src="img/light-mesh.jpg" alt="Sculpture with black hex mesh panels, light showing through the holes" loading="lazy" width="900" height="900"><figcaption><b>Hex mesh</b><span>Light breaks into a pattern. Dark by day, alive at night.</span><button type="button" class="trybtn" data-try="mesh">Try hex mesh</button></figcaption></figure></li>
+  </ul>
+</div></section>
+
 <section class="band" id="details"><div class="wrap details">
   <div>
-    <h2>One frame, three choices</h2>
-    <p>The frame is a set of tubes meeting at shaped joints: one at the top, three at the feet and three at the knees. Panels sit inside each face and catch the light differently: mirror throws it back into the room, clear lets you see the LED as an object, smoked keeps it low and moody.</p>
+    <h2>How it's built</h2>
+    <p>Twenty-six rods meet at shaped joints: one at the top, three at the feet and three at the knees, with a spacer at every rod end. Twenty-one panels sit in the faces, outer and inner. The LEDs sit bare inside, on flat wafers: one in the centre holder, and on four-light builds one more cutting through each small inner panel.</p>
     <div class="parts">
       <div class="part"><svg viewBox="0 0 120 70"><polygon points="60,6 112,64 8,64" fill="none" stroke="#c9a26b" stroke-width="5" stroke-linejoin="round"/></svg><b>Rods</b><span>Black, steel, oak, walnut or acrylic</span></div>
-      <div class="part"><svg viewBox="0 0 120 70"><defs><linearGradient id="pm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d838b"/><stop offset=".5" stop-color="#e8ecef"/><stop offset="1" stop-color="#5d636b"/></linearGradient></defs><polygon points="60,8 108,62 12,62" fill="url(#pm)"/></svg><b>Panels</b><span>Mirror, clear or smoked</span></div>
+      <div class="part"><svg viewBox="0 0 120 70"><defs><linearGradient id="pm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d838b"/><stop offset=".5" stop-color="#e8ecef"/><stop offset="1" stop-color="#5d636b"/></linearGradient></defs><polygon points="60,8 108,62 12,62" fill="url(#pm)"/></svg><b>Panels</b><span>Six finishes, chosen panel by panel</span></div>
       <div class="part"><svg viewBox="0 0 120 70"><circle cx="60" cy="32" r="30" fill="#ffc977" opacity=".18"/><rect x="44" y="40" width="32" height="20" fill="#2a2a30"/><g stroke="#4a4a52" stroke-width="2"><line x1="48" y1="44" x2="48" y2="60"/><line x1="54" y1="44" x2="54" y2="60"/><line x1="60" y1="44" x2="60" y2="60"/><line x1="66" y1="44" x2="66" y2="60"/><line x1="72" y1="44" x2="72" y2="60"/></g><circle cx="60" cy="32" r="9" fill="#fff4dc"/></svg><b>Lights</b><span>1 or 4 COB LEDs, each in its own colour</span></div>
     </div>
   </div>
   <div>
     <table class="spec">
       <tr><th>Size</th><td>About 47 cm tall, 47 cm across</td></tr>
-      <tr><th>Form</th><td>Three-legged star: 26 tubes, 48 spacers, joint pieces and 21 panels</td></tr>
+      <tr><th>Form</th><td>Three-legged star: 26 rods, 48 spacers, 7 joints, 21 panels</td></tr>
+      <tr><th>Mounting</th><td>Stands on its feet, or hangs from a single pendant cord</td></tr>
       <tr><th>Light source</th><td>COB LEDs on finned metal heatsinks</td></tr>
-      <tr><th>Your build</th><td id="specbuild">Black tube, clear panels, 1 LED</td></tr>
+      <tr><th>Your build</th><td id="specbuild">Black rods, clear panels, 1 LED</td></tr>
       <tr><th>Made</th><td>By hand, one at a time, by Im Ef</td></tr>
       <tr><th>Lead time</th><td>About 3–4 weeks (placeholder)</td></tr>
     </table>
@@ -289,12 +332,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <span>Contact: <a id="footmail" href="#"></a></span>
 </div></footer>
 
-<div class="mbar"><b id="mprice">€240</b><a class="btn" href="#order">Request this build</a></div>
+<div class="mbar"><span class="mb"><strong>Your build</strong><span id="mbuild"></span></span><b id="mprice">€240</b><a class="btn" href="#order">Request this build</a></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 {
+{const nv=document.querySelector('.nav'),setNav=()=>document.documentElement.style.setProperty('--navh',nv.offsetHeight+'px');setNav();new ResizeObserver(setNav).observe(nv)}
 const ORDER_EMAIL='hello@hugemissiles.com'; // placeholder: change to your real address
 const BASE=240;
 const OPTS=[
@@ -356,10 +400,12 @@ const colWords=()=>{const u=usedCols();return new Set(u).size===1?col(u[0]).labe
 const buildName=()=>`${pick('frame').label} rods, ${panelPhrase()}, ${pick('leds').label}, ${colWords()}${st.mount==='hang'?', hanging':''}`;
 const colLines=()=>usedCols().map((v,i)=>`${nLed()>1?(i+1)+' · '+LEDNAMES[i]:'LED'}: ${col(v).label}`);
 
-$('opts').innerHTML=OPTS.map(o=>`<fieldset id="fs-${o.id}"><legend>${o.name}<span id="lg-${o.id}"></span></legend><div class="choices">${o.choices.map(c=>`<div class="choice"><input type="radio" name="${o.id}" id="opt-${o.id}-${c.v}" value="${c.v}"><label for="opt-${o.id}-${c.v}"><span class="sw" style="background:${c.sw}"></span><span class="cname">${c.label}</span><span class="cadd">${c.add?'+ '+eur(c.add):'Included'}</span></label></div>`).join('')}</div></fieldset>`).join('');
-$('fs-panels').insertAdjacentHTML('beforeend',`<div class="pm" role="radiogroup" aria-label="How panels are finished"><span><input type="radio" name="pmode" id="pm-all" value="all"><label for="pm-all">Same on every panel</label></span><span><input type="radio" name="pmode" id="pm-mix" value="mix"><label for="pm-mix">Mix panels</label></span></div><div id="mixui" hidden><p class="hint">Pick a finish above, then tap panels on the sculpture to change them. Pick No panel to take one out.</p><div class="pm reach" role="radiogroup" aria-label="Which panels you can tap"><span><input type="radio" name="layer" id="ly-all" value="all" checked><label for="ly-all">Whole sculpture</label></span><span><input type="radio" name="layer" id="ly-inner" value="inner"><label for="ly-inner">Inner panels only</label></span></div><div class="quick"><span>Paint</span><button type="button" data-fill="all">All 21</button><button type="button" data-fill="ext">Outer 12</button><button type="button" data-fill="int">Inner 9</button><button type="button" id="undo">Undo</button></div><p class="pcount" id="pcount"></p></div>`);
+const NOTES={'mount:stand':'Stands on its three feet','mount:hang':'Hangs from one pendant cord','frame:black':'Matte, disappears in the dark','frame:steel':'Bare metal, soft sheen','frame:oak':'Warm mid-brown wood','frame:walnut':'Deep, dark wood','frame:clearacr':'Glassy, carries light along the rods','frame:smokeacr':'Tinted and moody','panels:mirror':'Bounces light back inside','panels:clear':'Shows the LED as an object','panels:smoked':'Dims and warms the light','panels:mesh':'Patterned, see-through light','panels:paper':'Soft glow, hides the LED','panels:none':'Open face, bare light','leds:1':'One light in the centre','leds:4':'Centre plus one in each wing'};
+const STEP={mount:1,frame:2,panels:3,leds:4};
+$('opts').innerHTML=OPTS.map(o=>`<fieldset id="fs-${o.id}"><legend><span class="lt"><i class="sn">${STEP[o.id]}</i>${o.name}</span><span id="lg-${o.id}"></span></legend><div class="choices">${o.choices.map(c=>`<div class="choice"><input type="radio" name="${o.id}" id="opt-${o.id}-${c.v}" value="${c.v}"><label for="opt-${o.id}-${c.v}"><span class="sw" style="background:${c.sw}"></span><span class="cname">${c.label}</span><span class="cnote">${NOTES[o.id+':'+c.v]||''}</span><span class="cadd">${c.add?'+ '+eur(c.add):'Included'}</span></label></div>`).join('')}</div></fieldset>`).join('');
+$('fs-panels').insertAdjacentHTML('beforeend',`<div class="pm" role="radiogroup" aria-label="How panels are finished"><span><input type="radio" name="pmode" id="pm-all" value="all"><label for="pm-all">One finish for all</label></span><span><input type="radio" name="pmode" id="pm-mix" value="mix"><label for="pm-mix">Customise each panel</label></span></div><div id="mixui" hidden><p class="hint">Pick a finish above, then tap a panel on the 3D view to apply it. Choose No panel to take one out.</p><div class="pm reach" role="radiogroup" aria-label="Which panels you can tap"><span><input type="radio" name="layer" id="ly-all" value="all" checked><label for="ly-all">All panels</label></span><span><input type="radio" name="layer" id="ly-inner" value="inner"><label for="ly-inner">Inner panels only</label></span></div><div class="quick"><span>Paint</span><button type="button" data-fill="all">All 21</button><button type="button" data-fill="ext">Outer 12</button><button type="button" data-fill="int">Inner 9</button><button type="button" id="undo">Undo</button></div><p class="pcount" id="pcount"></p></div>`);
 $('opts').prepend($('fs-mount'));
-$('fs-leds').insertAdjacentHTML('afterend','<fieldset id="colfs"><legend>Light colours<span id="lg-col"></span></legend><div id="colrows"></div></fieldset>');
+$('fs-leds').insertAdjacentHTML('afterend','<fieldset id="colfs" class="sub"><legend><span class="lt">Light colours</span><span id="lg-col"></span></legend><div id="colrows"></div></fieldset>');
 let shownLeds=0;
 function renderColors(){shownLeds=nLed();$('colrows').innerHTML=st.colors.slice(0,shownLeds).map((v,i)=>`<div class="crow" role="radiogroup" aria-label="Colour of ${shownLeds>1?'LED '+(i+1)+', '+LEDNAMES[i]:'the LED'}"><span class="cl">${shownLeds>1?`<b>${i+1}</b> ${LEDNAMES[i]}`:'LED'}<small id="cn-${i}"></small></span><div class="dots">${COLORS.map(c=>`<span class="dot"><input type="radio" name="col-${i}" id="col-${i}-${c.v}" value="${c.v}"><label for="col-${i}-${c.v}" title="${c.label}" style="--c:${c.hex};--k:${c.core}"><span class="vh">${c.label}</span></label></span>`).join('')}</div></div>`).join('')+(shownLeds>1?'<button type="button" class="same" id="sameall">Use the centre colour for all</button>':'')}
 
@@ -372,7 +418,7 @@ function sync(){
  usedCols().forEach((v,i)=>{$('col-'+i+'-'+v).checked=true;$('cn-'+i).textContent=col(v).label});
  $('lg-col').textContent=new Set(usedCols()).size===1?col(st.colors[0]).label:'Mixed';
  const t=eur(total());$('price').textContent=t;$('mprice').textContent=t;
- $('specbuild').textContent=buildName();
+ $('specbuild').textContent=buildName();$('mbuild').textContent=buildName();
  $('sum').innerHTML=`<dt>Base</dt><dd>Triangle sculpture</dd><dd class="num">${eur(BASE)}</dd>`+OVIEW.map(o=>{const a=optAdd(o);return `<dt>${o.name}</dt><dd>${esc(optLabel(o))}</dd><dd class="num">${a?'+ '+eur(a):'—'}</dd>`}).join('')+colLines().map((l,i)=>`<dt>${i?'':'Colours'}</dt><dd>${esc(l)}</dd><dd class="num">—</dd>`).join('')+`<dt class="tot">Total</dt><dd class="tot">before shipping</dd><dd class="num tot">${t}</dd>`;
  try{localStorage.setItem('triangle-cfg',JSON.stringify(st))}catch(e){}
 }
@@ -381,6 +427,14 @@ function paint(idx){undo.push([...st.pmats]);if(undo.length>50)undo.shift();for(
 $('opts').addEventListener('click',e=>{const f=e.target.closest('[data-fill]');if(f){const k=f.dataset.fill;paint(st.pmats.map((_,i)=>i).filter(i=>k==='all'||(k==='ext')===!!PANEL_EXT[i]))}if(e.target.id==='undo'&&undo.length){st.pmats=undo.pop();sync();applyConfig()}});
 $('opts').addEventListener('click',e=>{if(e.target.id==='sameall'){st.colors=st.colors.map(()=>st.colors[0]);sync();applyConfig()}});
 $('reset').addEventListener('click',()=>{st=fresh();undo=[];sync()});
+const PRESETS=[
+ {name:'Gallery',note:'Black, smoked, one warm light',sw:'radial-gradient(circle at 50% 60%,#ffc977 0 3px,#ffc97744 6px,transparent 12px),linear-gradient(135deg,#3b342d,#111)',cfg:{frame:'black',panels:'smoked',leds:'1',colors:['warm','warm','warm','warm']}},
+ {name:'Lantern',note:'Walnut and paper, four warm lights',sw:'linear-gradient(135deg,#f6f2ea,#ddd6ca 55%,#311d12 56%)',cfg:{frame:'walnut',panels:'paper',leds:'4',colors:['warm','amber','amber','amber']}},
+ {name:'Prism',note:'Hex mesh outside, clear inside, colour',sw:'conic-gradient(#ff3b3b,#2fd47a,#3d7dff,#a65cff,#ff3b3b)',cfg:{frame:'black',pmode:'mix',panels:'mesh',pmats:PANEL_EXT.map(e=>e?'mesh':'clear'),leds:'4',colors:['cool','red','blue','green']}},
+ {name:'Pendant',note:'Hanging, steel and clear, cool light',sw:'linear-gradient(100deg,#5f646b,#a9aeb5 40%,#7b8087 55%,#5a5f66)',cfg:{mount:'hang',frame:'steel',panels:'clear',leds:'1',colors:['cool','cool','cool','cool']}}];
+$('plist').innerHTML=PRESETS.map((p,i)=>`<button type="button" class="preset" data-p="${i}"><i style="background:${p.sw}"></i><span><b>${p.name}</b><small>${p.note}</small></span></button>`).join('');
+document.querySelector('.trio').addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;st.pmode='all';st.panels=b.dataset.try;st.leds='4';sync();applyConfig();document.getElementById('configure').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const c=PRESETS[+b.dataset.p].cfg;st=Object.assign(fresh(),JSON.parse(JSON.stringify(c)));undo=[];sync();applyConfig()});
 
 /* ---------- sculpture: real model from Fusion ---------- */
 const stage=$('stage'),cv=$('gl'),msg=$('loadmsg');
@@ -481,9 +535,9 @@ async function start(){
  const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
  const scene=new THREE.Scene();
- const cam=new THREE.PerspectiveCamera(32,1,1,1000);cam.position.set(62,48,72);
- const ctl=new THREE.OrbitControls(cam,cv);ctl.target.set(0,20,0);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=55;ctl.maxDistance=180;ctl.autoRotate=!reduce;ctl.autoRotateSpeed=.9;ctl.update();
- cv.addEventListener('pointerdown',()=>{ctl.autoRotate=false});
+ const cam=new THREE.PerspectiveCamera(32,1,1,1000);cam.position.set(70,59,88);
+ const ctl=new THREE.OrbitControls(cam,cv);ctl.target.set(0,18,0);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=55;ctl.maxDistance=180;ctl.autoRotate=!reduce;ctl.autoRotateSpeed=.9;ctl.update();
+ let lastTouch=-1e9;const touched=()=>{lastTouch=performance.now()};for(const ev of['pointerdown','wheel','touchstart'])cv.addEventListener(ev,touched,{passive:true});$('opts').addEventListener('change',touched);$('opts').addEventListener('click',touched);
  const hemi=new THREE.HemisphereLight(0x9aa0b0,0x1a1410,.22);scene.add(hemi);
  const key=new THREE.DirectionalLight(0xffffff,.6);key.position.set(40,80,50);scene.add(key);
  const hexT=hexTex();
@@ -525,7 +579,7 @@ async function start(){
  cv.addEventListener('pointerleave',()=>setHov(-1));
  cv.addEventListener('pointerup',e=>{if(!down||st.pmode!=='mix')return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>6)return;const i=hit(e);if(i>=0){paint([i]);if(e.pointerType!=='mouse'){setHov(i);setTimeout(()=>{if(hov===i)setHov(-1)},500)}}});
  const floor=new THREE.Mesh(new THREE.CircleGeometry(40,48),new THREE.MeshBasicMaterial({map:glowTex(),transparent:true,opacity:.35,depthWrite:false}));floor.rotation.x=-Math.PI/2;floor.position.y=-1;scene.add(floor);
- const shadow=new THREE.Mesh(new THREE.CircleGeometry(30,48),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.45,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-1.05;scene.add(shadow);
+ const shadow=new THREE.Mesh(new THREE.CircleGeometry(34,48),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.45,depthWrite:false,alphaMap:fadeTex()}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-1.05;scene.add(shadow);
  const ground=new THREE.Mesh(new THREE.CircleGeometry(160,64),new THREE.MeshStandardMaterial({color:0x444444,roughness:.8,metalness:0,transparent:true,alphaMap:fadeTex(),depthWrite:false}));ground.rotation.x=-Math.PI/2;ground.position.y=-1.1;scene.add(ground);
  let curEnv='gallery';
  const setEnv=k=>{curEnv=k;const E=ENVS[k];scene.environment=envTex(renderer,k);stage.style.background=E.bg;stage.dataset.ui=E.ui;hemi.color.setHex(E.hemi[0]);hemi.groundColor.setHex(E.hemi[1]);hemi.intensity=E.hemi[2];key.color.setHex(E.key[0]);key.intensity=E.key[1];ground.visible=E.ground!=null;if(E.ground!=null)ground.material.color.setHex(E.ground);shadow.material.opacity=E.shadow;renderer.toneMappingExposure=1};
@@ -548,7 +602,7 @@ async function start(){
   panels.forEach((m,i)=>{const v=st.pmode==='all'?st.panels:st.pmats[i];m.visible=v!=='none'||(inner&&PANEL_EXT[i]);frames[i].visible=v==='mesh'&&!(inner&&PANEL_EXT[i]);m.material=inner&&PANEL_EXT[i]?M.ghost:v==='paper'||v==='smoked'?diff[i][v]:(M.panel[v]||M.ghost)});
   for(const k of['tube','node','spacer'])mesh[k]&&(mesh[k].material=inner?M.ghostFrame:mesh[k].material);
   if(st.pmode!=='mix'&&hov>=0)setHov(-1);
-  const hang=st.mount==='hang';rig.rotation.z=hang?Math.PI:0;rig.position.y=hang?62:0;cables.visible=hang;floor.visible=shadow.visible=!hang;ctl.target.y=hang?40:20;
+  const hang=st.mount==='hang';rig.rotation.z=hang?Math.PI:0;rig.position.y=hang?62:0;cables.visible=hang;floor.visible=shadow.visible=!hang;{const dy=(hang?40:18)-ctl.target.y;ctl.target.y+=dy;cam.position.y+=dy}
   ledGroup.clear();const fc=new THREE.Color(0,0,0),pts=LEDS[st.leds];
   leds=pts.map((p,i)=>{const lc=col(st.colors[i]),wh=lc.v==='warm'||lc.v==='cool',sat=new THREE.Color(lc.hex);if(!wh){const h={};sat.getHSL(h);sat.setHSL(h.h,1,.5)}const hx=sat.clone().convertSRGBToLinear(),cx=sat.clone().lerp(new THREE.Color(0xffffff),wh?.6:.12).convertSRGBToLinear();fc.add(hx.clone().multiplyScalar(1/pts.length));const nv=new THREE.Vector3(...LEDN[st.leds][i]).normalize(),pv=new THREE.Vector3(...p);const L=new THREE.SpotLight(hx,1,80,BEAM,.25,2);L.position.copy(pv).addScaledVector(nv,.4);L.target.position.copy(pv).addScaledVector(nv,10);
    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:ht,color:hx,opacity:.8,toneMapped:false,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,transparent:true}));s.renderOrder=20;s.position.copy(pv).addScaledVector(nv,.45);s.scale.set(3.4,3.4,1);
@@ -565,7 +619,7 @@ async function start(){
  renderer.setAnimationLoop(now=>{
   const lv=mode==='off'?0:mode==='pulse'?.2+.8*Math.pow((Math.sin((now-t0)/1000*Math.PI*1.8)+1)/2,2.2):1;
   for(const l of leds){l.L.intensity=6.5*lv;const f=Math.min(1,Math.max(0,rig.worldToLocal(tv.copy(cam.position)).sub(l.pv).normalize().dot(l.nv)*1.8+.15));l.s.material.opacity=.8*lv*f;l.top.color.copy(lv>.05?l.cx:OFFC)}
-  floor.material.opacity=.12*lv;for(let i=0;i<diff.length;i++){diff[i].paper.emissive.copy(glow[i]).multiplyScalar(1.5*lv).add(PAPER_BASE);diff[i].smoked.emissive.copy(glow[i]).multiplyScalar(.3*lv)}ctl.update();renderer.render(scene,cam)});
+  ctl.autoRotate=!reduce&&now-lastTouch>7000&&$('pmodal').hidden;floor.material.opacity=.12*lv;for(let i=0;i<diff.length;i++){diff[i].paper.emissive.copy(glow[i]).multiplyScalar(1.5*lv).add(PAPER_BASE);diff[i].smoked.emissive.copy(glow[i]).multiplyScalar(.3*lv)}ctl.update();renderer.render(scene,cam)});
 }
 start().catch(e=>{msg.textContent='The model could not load ('+e.message+').'});
 
