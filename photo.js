@@ -6,8 +6,8 @@ import { ShapedAreaLight } from './lib/pt/objects/ShapedAreaLight.js';
 import { GradientEquirectTexture } from './lib/pt/textures/GradientEquirectTexture.js';
 
 const ENV = {
-	gallery: { top: '#2c2c33', bottom: '#060607', floor: '#141417', bg: '#0e0e11', amb: 1.6, key: '#ffffff', keyI: 9 },
-	living: { top: '#6a5038', bottom: '#1e150d', floor: '#4a2f1c', bg: '#33251a', amb: 1.6, key: '#ffc98a', keyI: 9 },
+	gallery: { top: '#2c2c33', bottom: '#060607', floor: '#1d1d21', bg: '#0e0e11', amb: 2.2, key: '#ffffff', keyI: 14 },
+	living: { top: '#6a5038', bottom: '#1e150d', floor: '#4a2f1c', bg: '#33251a', amb: 2.2, key: '#ffc98a', keyI: 14 },
 	night: { top: '#0b0b0d', bottom: '#020202', floor: '#0d0d0f', bg: '#040405', amb: 0.15, key: '#ffffff', keyI: 0 },
 };
 
