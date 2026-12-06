@@ -357,7 +357,7 @@ const OPTS=[
   {v:'black',label:'Black',add:0,sw:'linear-gradient(135deg,#2c2d31,#0d0d0f 60%,#3a3b40)'},
   {v:'steel',label:'Cold rolled steel',add:20,sw:'linear-gradient(100deg,#5f646b,#a9aeb5 40%,#7b8087 55%,#9ca1a8 70%,#5a5f66)'},
   {v:'oak',label:'Oak',add:25,sw:'repeating-linear-gradient(97deg,#8e6a40 0 5px,#7d5a32 5px 7px,#88643a 7px 13px,#704f2b 13px 14px)'},
-  {v:'walnut',label:'Walnut',add:35,sw:'repeating-linear-gradient(97deg,#311d12 0 5px,#26160d 5px 7px,#372114 7px 13px,#1f120a 13px 14px)'},
+  {v:'walnut',label:'Walnut',add:35,sw:'repeating-linear-gradient(97deg,#4a2e1c 0 5px,#3f2617 5px 7px,#563624 7px 13px,#2b180d 13px 14px)'},
   {v:'clearacr',label:'Clear acrylic',add:30,sw:'linear-gradient(100deg,#ffffff10 0 30%,#ffffff55 38%,#ffffff12 46% 100%),#1a1d22'},
   {v:'smokeacr',label:'Smoked acrylic',add:30,sw:'linear-gradient(100deg,#00000000 0 30%,#ffffff2a 38%,#00000000 46% 100%),linear-gradient(135deg,#3b342d,#16130f)'}]},
  {id:'panels',name:'Panels',choices:[
@@ -565,7 +565,7 @@ function frameGeo(g,w){const{n,u,v}=g.userData.basis,P=g.attributes.position.arr
 function hotTex(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.95)');g.addColorStop(.5,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
 function fadeTex(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fff');g.addColorStop(.35,'#fff');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
 function grainCanvas(kind){const W=256,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');let sd=kind==='oak'?7:kind==='walnut'?13:29;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
- const pal={oak:['#86613a','#6b4a28','#a07a4c'],walnut:['#2a1810','#1a0e08','#3b2416'],steel:['#8d939b','#7d838b','#a3a9b1']}[kind];
+ const pal={oak:['#86613a','#6b4a28','#a07a4c'],walnut:['#3f2617','#2b180d','#563624'],steel:['#8d939b','#7d838b','#a3a9b1']}[kind];
  x.fillStyle=pal[0];x.fillRect(0,0,W,H);
  const n=kind==='steel'?900:220;for(let i=0;i<n;i++){const px=rnd()*W,w=kind==='steel'?.6+rnd()*.8:.8+rnd()*3.2,a=kind==='steel'?.18+rnd()*.25:.25+rnd()*.5;x.strokeStyle=rnd()<.55?pal[1]:pal[2];x.globalAlpha=a;x.lineWidth=w;x.beginPath();
   const amp=kind==='steel'?0:2+rnd()*5,fr=.002+rnd()*.006,ph=rnd()*6;for(let y=0;y<=H;y+=16){const xx=px+amp*Math.sin(y*fr*6.283+ph);y?x.lineTo(xx,y):x.moveTo(xx,y)}x.stroke()}
