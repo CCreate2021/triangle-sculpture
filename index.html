@@ -554,7 +554,7 @@ function glowTex(){const c=document.createElement('canvas');c.width=c.height=128
 async function start(){
  if(!window.THREE){msg.textContent='The 3D viewer could not load.';return}
  PAPER_BASE=new THREE.Color(.26,.25,.23);
- const parts=await loadModel('model.txt');const SHP={full:{y:0,t:18,th:40,d:120},sector:{y:-15.2,t:14,th:32,d:88,file:'model_sector.txt?b=1'},lander:{y:-7.3,t:17,th:36,d:110,file:'model_lander.txt?b=2'}};const sparts={},smesh={sector:{},lander:{}},sLoading={};let lastShape=null;
+ const parts=await loadModel('model.txt');const SHP={full:{y:0,t:18,th:40,d:120},sector:{y:-15.2,t:14,th:32,d:88,file:'model_sector.txt?b=1'},lander:{y:-7.01,t:17,th:36,d:110,file:'model_lander.txt?b=3'}};const sparts={},smesh={sector:{},lander:{}},sLoading={};let lastShape=null;
  const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
  const scene=new THREE.Scene();
