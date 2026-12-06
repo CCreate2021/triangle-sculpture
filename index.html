@@ -368,9 +368,12 @@ const OPTS=[
   {v:'4',label:'4 LEDs',add:90,sw:'radial-gradient(circle at 17% 50%,#fff4dc 0 4px,#ffc97744 5px,transparent 11px),radial-gradient(circle at 39% 50%,#fff4dc 0 4px,#ffc97744 5px,transparent 11px),radial-gradient(circle at 61% 50%,#fff4dc 0 4px,#ffc97744 5px,transparent 11px),radial-gradient(circle at 83% 50%,#fff4dc 0 4px,#ffc97744 5px,transparent 11px),#0e0e11'}]},
  {id:'mount',name:'Mounting',choices:[
   {v:'stand',label:'Standing',add:0,sw:"url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 30%27%3E%3Cpath d=%27M50 3L62 27H38z%27 fill=%27none%27 stroke=%27%23cfcdc6%27 stroke-width=%272%27/%3E%3Cpath d=%27M20 28h60%27 stroke=%27%2355545a%27 stroke-width=%272%27/%3E%3C/svg%3E') center/contain no-repeat,#0e0e11"},
-  {v:'hang',label:'Hanging',add:15,sw:"url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 30%27%3E%3Cpath d=%27M50 27L62 9H38z%27 fill=%27none%27 stroke=%27%23cfcdc6%27 stroke-width=%272%27/%3E%3Cpath d=%27M50 9V0%27 stroke=%27%2355545a%27 stroke-width=%271.2%27/%3E%3C/svg%3E') center/contain no-repeat,#0e0e11"}]}
+  {v:'hang',label:'Hanging',add:15,sw:"url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 30%27%3E%3Cpath d=%27M50 27L62 9H38z%27 fill=%27none%27 stroke=%27%23cfcdc6%27 stroke-width=%272%27/%3E%3Cpath d=%27M50 9V0%27 stroke=%27%2355545a%27 stroke-width=%271.2%27/%3E%3C/svg%3E') center/contain no-repeat,#0e0e11"}]},
+ {id:'shape',name:'Shape',choices:[
+  {v:'full',label:'Full star',add:0,sw:"url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 30%27%3E%3Cpath d=%27M50 2L60 16L80 28M50 2L40 16L20 28M40 16L60 16L50 20Z%27 fill=%27none%27 stroke=%27%23cfcdc6%27 stroke-width=%271.6%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E') center/contain no-repeat,#0e0e11"},
+  {v:'sector',label:'Top sector',add:-80,sw:"url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 30%27%3E%3Cpath d=%27M50 3L61 22H39zM39 22L50 27L61 22%27 fill=%27none%27 stroke=%27%23cfcdc6%27 stroke-width=%271.6%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E') center/contain no-repeat,#0e0e11"}]}
 ];
-const OVIEW=['mount','frame','panels','leds'].map(k=>OPTS.find(o=>o.id===k));
+const OVIEW=['shape','mount','frame','panels','leds'].map(k=>OPTS.find(o=>o.id===k));
 const COLORS=[
   {v:'warm',label:'Warm white',add:0,hex:'#ffc77a',core:'#fff6e2',sw:'radial-gradient(circle at 50% 50%,#fff6e2 0 5px,#ffc77a 7px,#ffc77a33 13px,#0e0e11 20px)'},
   {v:'cool',label:'Cool white',add:0,hex:'#dce8ff',core:'#ffffff',sw:'radial-gradient(circle at 50% 50%,#ffffff 0 5px,#dce8ff 7px,#dce8ff33 13px,#0e0e11 20px)'},
@@ -382,9 +385,12 @@ const COLORS=[
 const LEDNAMES=['Centre','Wing','Wing','Wing'];
 const PANEL_NAMES=["FACE_ext_top_RIGHT", "FACE_ext_bottom_LEFT", "FACE_ext_bottom_RIGHT", "FACE_ext_top_LEFT", "FACE_int_BOTTOM", "FACE_int_TOP", "FACE_int_MIDDLE", "FACE_ext_top_RIGHT (1)", "FACE_ext_top_RIGHT (2)", "FACE_ext_bottom_LEFT (1)", "FACE_ext_bottom_LEFT (2)", "FACE_ext_bottom_RIGHT (1)", "FACE_ext_bottom_RIGHT (2)", "FACE_ext_top_LEFT (1)", "FACE_ext_top_LEFT (2)", "FACE_int_BOTTOM (1)", "FACE_int_BOTTOM (2)", "FACE_int_TOP (1)", "FACE_int_TOP (2)", "FACE_int_MIDDLE (1)", "FACE_int_MIDDLE (2)"];
 const PANEL_EXT=[1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0];
+const SECTOR_RX=/ext_top|int_TOP|int_MIDDLE/;
+const isAct=i=>st.shape!=='sector'||SECTOR_RX.test(PANEL_NAMES[i]);
+const actIdx=()=>PANEL_NAMES.map((_,i)=>i).filter(isAct);
 const PANEL_ADD=Object.fromEntries(OPTS[1].choices.map(c=>[c.v,c.add/21]));
 const PWORD={mirror:'mirror',clear:'clear',smoked:'smoked',mesh:'hex mesh',paper:'paper',none:'removed'};
-const DEF={mount:'stand',frame:'black',panels:'clear',leds:'1',colors:['warm','warm','warm','warm'],pmode:'all',pmats:Array(21).fill('clear')};
+const DEF={shape:'full',mount:'stand',frame:'black',panels:'clear',leds:'1',colors:['warm','warm','warm','warm'],pmode:'all',pmats:Array(21).fill('clear')};
 const fresh=()=>({...DEF,colors:[...DEF.colors],pmats:[...DEF.pmats]});
 let st=fresh(),view='all',hist=[],fut=[],saved=null,restoring=false;
 try{const s=JSON.parse(localStorage.getItem('triangle-cfg')||'null');if(s){for(const o of OPTS)if(o.choices.some(c=>c.v===s[o.id]))st[o.id]=s[o.id];if(Array.isArray(s.colors))s.colors.slice(0,4).forEach((v,i)=>{if(COLORS.some(c=>c.v===v))st.colors[i]=v});if(s.pmode==='mix')st.pmode='mix';if(Array.isArray(s.pmats))s.pmats.slice(0,21).forEach((v,i)=>{if(v in PANEL_ADD)st.pmats[i]=v})}}catch(e){}
@@ -393,8 +399,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=n=>'€'+n.toLocaleString('en-IE');
 const pick=id=>OPTS.find(o=>o.id===id).choices.find(c=>c.v===st[id]);
-const panelAdd=()=>st.pmode==='all'?pick('panels').add:Math.round(st.pmats.reduce((t,v)=>t+PANEL_ADD[v],0));
-const panelLabel=()=>{if(st.pmode==='all')return pick('panels').label;const n={};for(const v of st.pmats)n[v]=(n[v]||0)+1;const k=Object.keys(n);return k.length===1?OPTS[1].choices.find(c=>c.v===k[0]).label:Object.keys(PWORD).filter(v=>n[v]).map(v=>n[v]+' '+PWORD[v]).join(', ')};
+const panelAdd=()=>st.pmode==='all'?Math.round(pick('panels').add*actIdx().length/21):Math.round(actIdx().reduce((t,i)=>t+PANEL_ADD[st.pmats[i]],0));
+const panelLabel=()=>{if(st.pmode==='all')return pick('panels').label;const n={};for(const i of actIdx()){const v=st.pmats[i];n[v]=(n[v]||0)+1}const k=Object.keys(n);return k.length===1?OPTS[1].choices.find(c=>c.v===k[0]).label:Object.keys(PWORD).filter(v=>n[v]).map(v=>n[v]+' '+PWORD[v]).join(', ')};
 const panelPhrase=()=>st.pmode==='all'?(st.panels==='none'?'no panels':pick('panels').label.toLowerCase()+' panels'):panelLabel().toLowerCase()+' panels';
 function setHint(){const h=$('painthint'),rm=st.panels==='none';h.firstChild.textContent=(view==='inner'?'Inner panels: tap one to ':'Tap a panel to ')+(rm?'':'make it ');$('paintname').textContent=rm?'remove it':pick('panels').label.toLowerCase()}
 const optAdd=o=>o.id==='panels'?panelAdd():pick(o.id).add;
@@ -407,11 +413,12 @@ const colWords=()=>{const u=usedCols();return new Set(u).size===1?col(u[0]).labe
 const buildName=()=>`${pick('frame').label} rods, ${panelPhrase()}, ${pick('leds').label}, ${colWords()}${st.mount==='hang'?', hanging':''}`;
 const colLines=()=>usedCols().map((v,i)=>`${nLed()>1?(i+1)+' · '+LEDNAMES[i]:'LED'}: ${col(v).label}`);
 
-const NOTES={'mount:stand':'Stands on its three feet','mount:hang':'Hangs from one pendant cord','frame:black':'Matte, disappears in the dark','frame:steel':'Bare metal, soft sheen','frame:oak':'Warm mid-brown wood','frame:walnut':'Deep, dark wood','frame:clearacr':'Glassy, carries light along the rods','frame:smokeacr':'Tinted and moody','panels:mirror':'Bounces light back inside','panels:clear':'Shows the LED as an object','panels:smoked':'Dims and warms the light','panels:mesh':'Patterned, see-through light','panels:paper':'Soft glow, hides the LED','panels:none':'Open face, bare light','leds:1':'One light in the centre','leds:4':'Centre plus one in each wing'};
-const STEP={mount:1,frame:2,panels:3,leds:4};
-$('opts').innerHTML=OPTS.map(o=>`<fieldset id="fs-${o.id}"><legend><span class="lt"><i class="sn">${STEP[o.id]}</i>${o.name}</span><span id="lg-${o.id}"></span></legend><div class="choices">${o.choices.map(c=>`<div class="choice"><input type="radio" name="${o.id}" id="opt-${o.id}-${c.v}" value="${c.v}"><label for="opt-${o.id}-${c.v}"><span class="sw" style="background:${c.sw}"></span><span class="cname">${c.label}</span><span class="cnote">${NOTES[o.id+':'+c.v]||''}</span><span class="cadd">${c.add?'+ '+eur(c.add):'Included'}</span></label></div>`).join('')}</div></fieldset>`).join('');
-$('fs-panels').insertAdjacentHTML('beforeend',`<div class="pm" role="radiogroup" aria-label="How panels are finished"><span><input type="radio" name="pmode" id="pm-all" value="all"><label for="pm-all">One finish for all</label></span><span><input type="radio" name="pmode" id="pm-mix" value="mix"><label for="pm-mix">Customise each panel</label></span></div><div id="mixui" hidden><p class="hint">Pick a finish above, then tap a panel on the 3D view to apply it. Choose No panel to take one out.</p><div class="pm reach" role="radiogroup" aria-label="Which panels you can tap"><span><input type="radio" name="layer" id="ly-all" value="all" checked><label for="ly-all">All panels</label></span><span><input type="radio" name="layer" id="ly-inner" value="inner"><label for="ly-inner">Inner panels only</label></span></div><div class="quick"><span>Paint</span><button type="button" data-fill="all">All 21</button><button type="button" data-fill="ext">Outer 12</button><button type="button" data-fill="int">Inner 9</button><button type="button" id="undo">Undo</button></div><p class="pcount" id="pcount"></p></div>`);
-$('opts').prepend($('fs-mount'));
+const NOTES={'shape:full':'The whole three-legged star','shape:sector':'Just the top: smaller, 12 panels','mount:stand':'Stands on its base','mount:hang':'Hangs from one pendant cord','frame:black':'Matte, disappears in the dark','frame:steel':'Bare metal, soft sheen','frame:oak':'Warm mid-brown wood','frame:walnut':'Deep, dark wood','frame:clearacr':'Glassy, carries light along the rods','frame:smokeacr':'Tinted and moody','panels:mirror':'Bounces light back inside','panels:clear':'Shows the LED as an object','panels:smoked':'Dims and warms the light','panels:mesh':'Patterned, see-through light','panels:paper':'Soft glow, hides the LED','panels:none':'Open face, bare light','leds:1':'One light in the centre','leds:4':'Centre plus one in each wing'};
+const STEP={shape:1,mount:2,frame:3,panels:4,leds:5};
+const fmtAdd=a=>a>0?'+ '+eur(a):a<0?'− '+eur(-a):'Included';
+$('opts').innerHTML=OPTS.map(o=>`<fieldset id="fs-${o.id}"><legend><span class="lt"><i class="sn">${STEP[o.id]}</i>${o.name}</span><span id="lg-${o.id}"></span></legend><div class="choices">${o.choices.map(c=>`<div class="choice"><input type="radio" name="${o.id}" id="opt-${o.id}-${c.v}" value="${c.v}"><label for="opt-${o.id}-${c.v}"><span class="sw" style="background:${c.sw}"></span><span class="cname">${c.label}</span><span class="cnote">${NOTES[o.id+':'+c.v]||''}</span><span class="cadd">${fmtAdd(c.add)}</span></label></div>`).join('')}</div></fieldset>`).join('');
+$('fs-panels').insertAdjacentHTML('beforeend',`<div class="pm" role="radiogroup" aria-label="How panels are finished"><span><input type="radio" name="pmode" id="pm-all" value="all"><label for="pm-all">One finish for all</label></span><span><input type="radio" name="pmode" id="pm-mix" value="mix"><label for="pm-mix">Customise each panel</label></span></div><div id="mixui" hidden><p class="hint">Pick a finish above, then tap a panel on the 3D view to apply it. Choose No panel to take one out.</p><div class="pm reach" role="radiogroup" aria-label="Which panels you can tap"><span><input type="radio" name="layer" id="ly-all" value="all" checked><label for="ly-all">All panels</label></span><span><input type="radio" name="layer" id="ly-inner" value="inner"><label for="ly-inner">Inner panels only</label></span></div><div class="quick"><span>Paint</span><button type="button" data-fill="all" id="fillAll">All 21</button><button type="button" data-fill="ext" id="fillExt">Outer 12</button><button type="button" data-fill="int" id="fillInt">Inner 9</button><button type="button" id="undo">Undo</button></div><p class="pcount" id="pcount"></p></div>`);
+$('opts').prepend($('fs-mount'));$('opts').prepend($('fs-shape'));
 $('fs-leds').insertAdjacentHTML('afterend','<fieldset id="colfs" class="sub"><legend><span class="lt">Light colours</span><span id="lg-col"></span></legend><div id="colrows"></div></fieldset>');
 let shownLeds=0;
 function renderColors(){shownLeds=nLed();$('colrows').innerHTML=st.colors.slice(0,shownLeds).map((v,i)=>`<div class="crow" role="radiogroup" aria-label="Colour of ${shownLeds>1?'LED '+(i+1)+', '+LEDNAMES[i]:'the LED'}"><span class="cl">${shownLeds>1?`<b>${i+1}</b> ${LEDNAMES[i]}`:'LED'}<small id="cn-${i}"></small></span><div class="dots">${COLORS.map(c=>`<span class="dot"><input type="radio" name="col-${i}" id="col-${i}-${c.v}" value="${c.v}"><label for="col-${i}-${c.v}" title="${c.label}" style="--c:${c.hex};--k:${c.core}"><span class="vh">${c.label}</span></label></span>`).join('')}</div></div>`).join('')+(shownLeds>1?'<button type="button" class="same" id="sameall">Use the centre colour for all</button>':'')}
@@ -420,20 +427,20 @@ function sync(){
  for(const o of OPTS){$('opt-'+o.id+'-'+st[o.id]).checked=true;$('lg-'+o.id).textContent=pick(o.id).label}
  const mix=st.pmode==='mix';
  for(const c of OPTS[1].choices){const el=document.querySelector(`label[for=opt-panels-${c.v}] .cadd`),per=PANEL_ADD[c.v];el.textContent=!c.add?'Included':mix?'+ €'+per.toFixed(2)+' a panel':'+ '+eur(c.add)}$('pm-'+st.pmode).checked=true;$('mixui').hidden=!mix;$('painthint').hidden=!mix;
- if(mix){$('lg-panels').textContent=st.panels==='none'?'Removing panels':'Painting with '+pick('panels').label;$('pcount').textContent=panelLabel()+(new Set(st.pmats).size>1?'':' on all 21');setHint();}
+ if(mix){$('lg-panels').textContent=st.panels==='none'?'Removing panels':'Painting with '+pick('panels').label;$('pcount').textContent=panelLabel()+(new Set(actIdx().map(i=>st.pmats[i])).size>1?'':' on all '+actIdx().length);{const a=actIdx(),e=a.filter(i=>PANEL_EXT[i]).length;$('fillAll').textContent='All '+a.length;$('fillExt').textContent='Outer '+e;$('fillInt').textContent='Inner '+(a.length-e)};setHint();}
  if(shownLeds!==nLed())renderColors();
  usedCols().forEach((v,i)=>{$('col-'+i+'-'+v).checked=true;$('cn-'+i).textContent=col(v).label});
  $('lg-col').textContent=new Set(usedCols()).size===1?col(st.colors[0]).label:'Mixed';
  const t=eur(total());$('price').textContent=t;$('mprice').textContent=t;
  $('specbuild').textContent=buildName();$('mbuild').textContent=buildName();
- $('sum').innerHTML=`<dt>Base</dt><dd>Triangle sculpture</dd><dd class="num">${eur(BASE)}</dd>`+OVIEW.map(o=>{const a=optAdd(o);return `<dt>${o.name}</dt><dd>${esc(optLabel(o))}</dd><dd class="num">${a?'+ '+eur(a):'—'}</dd>`}).join('')+colLines().map((l,i)=>`<dt>${i?'':'Colours'}</dt><dd>${esc(l)}</dd><dd class="num">—</dd>`).join('')+`<dt class="tot">Total</dt><dd class="tot">before shipping</dd><dd class="num tot">${t}</dd>`;
+ $('sum').innerHTML=`<dt>Base</dt><dd>Triangle sculpture</dd><dd class="num">${eur(BASE)}</dd>`+OVIEW.map(o=>{const a=optAdd(o);return `<dt>${o.name}</dt><dd>${esc(optLabel(o))}</dd><dd class="num">${a?fmtAdd(a):'—'}</dd>`}).join('')+colLines().map((l,i)=>`<dt>${i?'':'Colours'}</dt><dd>${esc(l)}</dd><dd class="num">—</dd>`).join('')+`<dt class="tot">Total</dt><dd class="tot">before shipping</dd><dd class="num tot">${t}</dd>`;
  const cur=JSON.stringify(st);if(saved!==null&&cur!==saved&&!restoring){hist.push(saved);if(hist.length>100)hist.shift();fut=[]}saved=cur;
  for(const id of['undoG','undo'])if($(id))$(id).disabled=!hist.length;$('redoG').disabled=!fut.length;
  try{localStorage.setItem('triangle-cfg',cur)}catch(e){}
 }
-$('opts').addEventListener('change',e=>{const n=e.target.name;if(!n)return;if(n.startsWith('col-'))st.colors[+n.slice(4)]=e.target.value;else if(n==='layer'){view=e.target.value;setHint()}else if(n==='pmode'){if(e.target.value==='mix'&&st.pmode==='all'&&new Set(st.pmats).size===1)st.pmats=st.pmats.map(()=>st.panels);st.pmode=e.target.value}else st[n]=e.target.value;sync()});
+$('opts').addEventListener('change',e=>{const n=e.target.name;if(!n)return;if(n.startsWith('col-'))st.colors[+n.slice(4)]=e.target.value;else if(n==='layer'){view=e.target.value;setHint()}else if(n==='pmode'){if(e.target.value==='mix'&&st.pmode==='all'&&new Set(actIdx().map(i=>st.pmats[i])).size===1)st.pmats=st.pmats.map(()=>st.panels);st.pmode=e.target.value}else st[n]=e.target.value;sync()});
 function paint(idx){for(const i of idx)st.pmats[i]=st.panels;sync();applyConfig()}
-$('opts').addEventListener('click',e=>{const f=e.target.closest('[data-fill]');if(f){const k=f.dataset.fill;paint(st.pmats.map((_,i)=>i).filter(i=>k==='all'||(k==='ext')===!!PANEL_EXT[i]))}if(e.target.id==='undo')undoG()});
+$('opts').addEventListener('click',e=>{const f=e.target.closest('[data-fill]');if(f){const k=f.dataset.fill;paint(actIdx().filter(i=>k==='all'||(k==='ext')===!!PANEL_EXT[i]))}if(e.target.id==='undo')undoG()});
 $('opts').addEventListener('click',e=>{if(e.target.id==='sameall'){st.colors=st.colors.map(()=>st.colors[0]);sync();applyConfig()}});
 function undoG(){if(!hist.length)return;fut.push(saved);restoring=true;st=JSON.parse(hist.pop());sync();applyConfig();restoring=false;flash('Undone')}
 function redoG(){if(!fut.length)return;hist.push(saved);restoring=true;st=JSON.parse(fut.pop());sync();applyConfig();restoring=false;flash('Redone')}
@@ -471,7 +478,7 @@ let job=null,photoMod=null;const PMAX=250;
 const pstat=t=>{$('pstat').textContent=t};
 async function openPhoto(){if(!api)return;const pm=$('pmodal');pm.hidden=false;$('psave').disabled=true;$('pfinish').disabled=false;$('pbar').style.width='0';$('pclose').focus();
  pstat('Loading ray tracer…');const d=api.photoData();const W=window.__photoW||(innerWidth<700?900:1400);d.w=W;d.h=Math.round(W/d.aspect);d.tiles=1;const c=$('pcv');
- try{photoMod=photoMod||await import('./photo.js?b=8')}catch(e){pstat('Could not load the ray tracer: '+(e&&e.message||e));return}
+ try{photoMod=photoMod||await import('./photo.js?b=9')}catch(e){pstat('Could not load the ray tracer: '+(e&&e.message||e));return}
  pstat('Preparing scene…');await new Promise(r=>setTimeout(r,30));const t0=performance.now();
  try{job=photoMod.startPhoto(d,c,{maxSamples:PMAX,ledPower:d.ledPower,onProgress:(n,done)=>{const f=Math.min(1,n/PMAX);$('pbar').style.width=(f*100).toFixed(1)+'%';$('psave').disabled=n<2;
    if(done){pstat('Done. '+Math.round(n)+' passes.');$('pfinish').disabled=true;return}
@@ -493,8 +500,8 @@ $('reset').addEventListener('click',applyConfig);
 const BEAM=Math.PI/2,COSA=0;
 const LEDN={'1':[[0,1,0]],'4':[[0,1,0],[-0.534,0.787,0.308],[0.537,0.785,0.31],[0,0.785,-0.62]]};
 const LEDS={'1':[[0,14.575,0]],'4':[[0,14.575,0],[6.399,17.383,-3.695],[-6.399,17.382,-3.695],[0,17.382,7.39]]};
-async function loadModel(){
- const res=await fetch('model.txt');if(!res.ok)throw new Error('HTTP '+res.status);
+async function loadModel(url){
+ const res=await fetch(url);if(!res.ok)throw new Error('HTTP '+res.status);
  const total=+res.headers.get('Content-Length')||0,rd=res.body.getReader(),chunks=[];let got=0;
  for(;;){const{done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;msg.textContent='Loading model… '+Math.round(got/1024)+' KB'+(total?' of '+Math.round(total/1024)+' KB':'')}
  const raw=new Uint8Array(got);let o=0;for(const c of chunks){raw.set(c,o);o+=c.length}
@@ -546,12 +553,12 @@ function glowTex(){const c=document.createElement('canvas');c.width=c.height=128
 async function start(){
  if(!window.THREE){msg.textContent='The 3D viewer could not load.';return}
  PAPER_BASE=new THREE.Color(.26,.25,.23);
- const parts=await loadModel();
+ const parts=await loadModel('model.txt');let sparts=null,sLoading=false;const smesh={};let lastShape=null;
  const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
  const scene=new THREE.Scene();
  const cam=new THREE.PerspectiveCamera(32,1,1,1000);cam.position.set(70,59,88);
- const ctl=new THREE.OrbitControls(cam,cv);ctl.target.set(0,18,0);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=55;ctl.maxDistance=180;ctl.autoRotate=!reduce;ctl.autoRotateSpeed=.9;ctl.update();
+ const ctl=new THREE.OrbitControls(cam,cv);ctl.target.set(0,18,0);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=40;ctl.maxDistance=180;ctl.autoRotate=!reduce;ctl.autoRotateSpeed=.9;ctl.update();
  let lastTouch=-1e9;const touched=()=>{lastTouch=performance.now()};for(const ev of['pointerdown','wheel','touchstart'])cv.addEventListener(ev,touched,{passive:true});$('opts').addEventListener('change',touched);$('opts').addEventListener('click',touched);
  const hemi=new THREE.HemisphereLight(0x9aa0b0,0x1a1410,.22);scene.add(hemi);
  const key=new THREE.DirectionalLight(0xffffff,.6);key.position.set(40,80,50);scene.add(key);
@@ -577,6 +584,7 @@ async function start(){
  const cables=new THREE.Group();rig.add(cables);{const cm=new THREE.MeshStandardMaterial({color:0x151517,metalness:0,roughness:.85});const c=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,160,12),cm);c.position.set(0,14.3-80,0);cables.add(c);}
  const mesh={};for(const k in parts){mesh[k]=new THREE.Mesh(parts[k]);rig.add(mesh[k])}
  mesh.holder&&(mesh.holder.material=M.holder);
+ const loadSector=async()=>{if(sparts||sLoading)return;sLoading=true;try{sparts=await loadModel('model_sector.txt?b=1');for(const k in sparts){smesh[k]=new THREE.Mesh(sparts[k]);smesh[k].visible=false;rig.add(smesh[k])}msg.textContent='';api.apply()}catch(e){msg.textContent='The sector model could not load ('+e.message+').'}sLoading=false};
  const panels=Object.keys(mesh).filter(k=>k.startsWith('panel:')).map(k=>mesh[k]);
  const lineMat=new THREE.LineBasicMaterial({color:0xffc977,depthTest:false,transparent:true});
  const edges=panels.map(m=>{const l=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,30),lineMat);l.visible=false;l.renderOrder=10;rig.add(l);return l});
@@ -586,7 +594,7 @@ async function start(){
  const diff=panels.map(()=>({paper:M.panel.paper.clone(),smoked:M.panel.smoked.clone()}));let glow=panels.map(()=>new THREE.Color(0,0,0));
  const pickables=[...panels,mesh.tube,mesh.node,mesh.spacer].filter(Boolean);
  const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
- const hit=e=>{const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);const h=ray.intersectObjects(view==='inner'?panels.filter((_,i)=>!PANEL_EXT[i]):pickables,false)[0];return h?panels.indexOf(h.object):-1};
+ const hit=e=>{const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);const act=panels.filter((m,i)=>isAct(i)),fr=st.shape==='sector'?[smesh.tube,smesh.node,smesh.spacer]:[mesh.tube,mesh.node,mesh.spacer];const h=ray.intersectObjects(view==='inner'?act.filter(m=>!PANEL_EXT[panels.indexOf(m)]):[...act,...fr.filter(Boolean)],false)[0];return h?panels.indexOf(h.object):-1};
  let down=null,hov=-1;
  const setHov=i=>{if(hov>=0)edges[hov].visible=false;hov=i;if(i>=0)edges[i].visible=true;cv.style.cursor=i>=0?'pointer':''};
  cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
@@ -600,24 +608,25 @@ async function start(){
  const setEnv=k=>{curEnv=k;const E=ENVS[k];scene.environment=envTex(renderer,k);stage.style.background=E.bg;stage.dataset.ui=E.ui;hemi.color.setHex(E.hemi[0]);hemi.groundColor.setHex(E.hemi[1]);hemi.intensity=E.hemi[2];key.color.setHex(E.key[0]);key.intensity=E.key[1];ground.visible=E.ground!=null;if(E.ground!=null)ground.material.color.setHex(E.ground);shadow.material.opacity=E.shadow;renderer.toneMappingExposure=1};
  setEnv($('envsel').value);$('envsel').addEventListener('change',e=>setEnv(e.target.value));
  const ht=hotTex(),gt=glowTex(),ledGroup=new THREE.Group();rig.add(ledGroup);let leds=[];
- api={photoData(){const P={};for(const k in parts){const g=parts[k];P[k]={pos:g.attributes.position.array,normal:g.attributes.normal.array,uv:g.attributes.uv?g.attributes.uv.array:null}}
-  const names=Object.keys(mesh).filter(k=>k.startsWith('panel:'));
+ api={photoData(){const P={},src=st.shape==='sector'&&sparts?{...parts,...sparts}:parts;for(const k in src){const g=src[k];P[k]={pos:g.attributes.position.array,normal:g.attributes.normal.array,uv:g.attributes.uv?g.attributes.uv.array:null}}
+  const names=Object.keys(mesh).filter((k,i)=>k.startsWith('panel:'));
   const ledsD=LEDS[st.leds].map((p,i)=>{const lc=col(st.colors[i]),wh=lc.v==='warm'||lc.v==='cool',sat=new THREE.Color(lc.hex);if(!wh){const h={};sat.getHSL(h);sat.setHSL(h.h,1,.5)}return{p,n:LEDN[st.leds][i],hex:'#'+sat.getHexString()}});
-  return{parts:P,panelNames:names,pmat:names.map((_,i)=>st.pmode==='all'?st.panels:st.pmats[i]),borders:frames.map(f=>f.geometry.attributes.position.array),frame:st.frame,leds:ledsD,hang:st.mount==='hang',cam:{pos:cam.position.toArray(),target:ctl.target.toArray(),fov:cam.fov},env:curEnv,hexImage:hexT.image,aspect:stage.clientWidth/stage.clientHeight,ledPower:mode==='off'?0:1}},
+  return{parts:P,panelNames:names,pmat:names.map((_,i)=>!isAct(i)?'none':st.pmode==='all'?st.panels:st.pmats[i]),rigY:st.shape==='sector'?-15.2:0,borders:frames.map(f=>f.geometry.attributes.position.array),frame:st.frame,leds:ledsD,hang:st.mount==='hang',cam:{pos:cam.position.toArray(),target:ctl.target.toArray(),fov:cam.fov},env:curEnv,hexImage:hexT.image,aspect:stage.clientWidth/stage.clientHeight,ledPower:mode==='off'?0:1}},
   render(){const r=stage.getBoundingClientRect(),W=2400,H=Math.round(W*r.height/r.width),pr=renderer.getPixelRatio();setHov(-1);
   renderer.setPixelRatio(1);renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();ctl.update();renderer.render(scene,cam);const url=cv.toDataURL('image/png');renderer.setPixelRatio(pr);fit();
   return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),g=x.createRadialGradient(W/2,H*.28,0,W/2,H*.28,Math.max(W,H)*.85);for(const[o,cl]of ENVS[curEnv].paint)g.addColorStop(o,cl);x.fillStyle=g;x.fillRect(0,0,W,H);x.drawImage(im,0,0);
    const fs=Math.round(W*.017);x.fillStyle='rgba(236,235,230,.92)';x.font=`500 ${fs*1.25}px Archivo,sans-serif`;x.fillText('Triangle light sculpture',fs*2,H-fs*3.6);x.fillStyle='rgba(236,235,230,.6)';x.font=`400 ${fs}px Archivo,sans-serif`;x.fillText('Im Ef · '+buildName(),fs*2,H-fs*2);
    c.toBlob(b=>b?res(b):rej(new Error('no image')),'image/jpeg',.93)};im.onerror=rej;im.src=url})},
   apply(){
-  for(const k of['tube'])mesh[k]&&(mesh[k].material=M.frame[st.frame]);
-  mesh.node&&(mesh.node.material=M.node);
-  mesh.spacer&&(mesh.spacer.material=M.node);
+  const sec=st.shape==='sector';if(sec&&!sparts){loadSector();msg.textContent='Loading the sector…'}
+  for(const set of[mesh,smesh]){set.tube&&(set.tube.material=M.frame[st.frame]);set.node&&(set.node.material=M.node);set.spacer&&(set.spacer.material=M.node)}
+  for(const k of['tube','node','spacer']){mesh[k]&&(mesh[k].visible=!sec);smesh[k]&&(smesh[k].visible=sec)}
   const inner=st.pmode==='mix'&&view==='inner';
-  panels.forEach((m,i)=>{const v=st.pmode==='all'?st.panels:st.pmats[i];m.visible=v!=='none'||(inner&&PANEL_EXT[i]);frames[i].visible=v==='mesh'&&!(inner&&PANEL_EXT[i]);m.material=inner&&PANEL_EXT[i]?M.ghost:v==='paper'||v==='smoked'?diff[i][v]:(M.panel[v]||M.ghost)});
-  for(const k of['tube','node','spacer'])mesh[k]&&(mesh[k].material=inner?M.ghostFrame:mesh[k].material);
+  panels.forEach((m,i)=>{const v=st.pmode==='all'?st.panels:st.pmats[i];m.visible=isAct(i)&&(v!=='none'||(inner&&PANEL_EXT[i]));frames[i].visible=isAct(i)&&v==='mesh'&&!(inner&&PANEL_EXT[i]);m.material=inner&&PANEL_EXT[i]?M.ghost:v==='paper'||v==='smoked'?diff[i][v]:(M.panel[v]||M.ghost)});
+  for(const set of[mesh,smesh])for(const k of['tube','node','spacer'])set[k]&&(set[k].material=inner?M.ghostFrame:set[k].material);
   if(st.pmode!=='mix'&&hov>=0)setHov(-1);
-  const hang=st.mount==='hang';rig.rotation.z=hang?Math.PI:0;rig.position.y=hang?62:0;cables.visible=hang;floor.visible=shadow.visible=!hang;{const dy=(hang?40:18)-ctl.target.y;ctl.target.y+=dy;cam.position.y+=dy}
+  const hang=st.mount==='hang';rig.rotation.z=hang?Math.PI:0;rig.position.y=hang?62:sec?-15.2:0;cables.visible=hang;floor.visible=shadow.visible=!hang;{const dy=(hang?(sec?32:40):(sec?14:18))-ctl.target.y;ctl.target.y+=dy;cam.position.y+=dy}
+  if(lastShape!==st.shape){if(lastShape!==null){const d=cam.position.clone().sub(ctl.target);d.setLength(sec?88:120);cam.position.copy(ctl.target).add(d)}lastShape=st.shape}
   ledGroup.clear();const fc=new THREE.Color(0,0,0),pts=LEDS[st.leds];
   leds=pts.map((p,i)=>{const lc=col(st.colors[i]),wh=lc.v==='warm'||lc.v==='cool',sat=new THREE.Color(lc.hex);if(!wh){const h={};sat.getHSL(h);sat.setHSL(h.h,1,.5)}const hx=sat.clone().convertSRGBToLinear(),cx=sat.clone().lerp(new THREE.Color(0xffffff),wh?.6:.12).convertSRGBToLinear();fc.add(hx.clone().multiplyScalar(1/pts.length));const nv=new THREE.Vector3(...LEDN[st.leds][i]).normalize(),pv=new THREE.Vector3(...p);const L=new THREE.SpotLight(hx,1,80,BEAM,.25,2);L.position.copy(pv).addScaledVector(nv,.4);L.target.position.copy(pv).addScaledVector(nv,10);
    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:ht,color:hx,opacity:.8,toneMapped:false,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,transparent:true}));s.renderOrder=20;s.position.copy(pv).addScaledVector(nv,.45);s.scale.set(3.4,3.4,1);
@@ -645,7 +654,7 @@ $('req').addEventListener('submit',e=>{
  const name=$('r-name').value.trim(),email=$('r-email').value.trim(),place=$('r-place').value.trim(),notes=$('r-notes').value.trim();
  if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$('r-err').textContent=!name?'Please add your name.':'Please add a valid email address.';return}
  $('r-err').textContent='';
- const lines=['Triangle light sculpture: build request','',...OVIEW.map(o=>`${o.name}: ${optLabel(o)}`),...(st.pmode==='mix'?['','Panel by panel:',...PANEL_NAMES.map((n,i)=>`  ${n}: ${st.pmats[i]}`),'']:[]),...colLines(),`Price: ${eur(total())} before shipping`,'',`Name: ${name}`,`Email: ${email}`];
+ const lines=['Triangle light sculpture: build request','',...OVIEW.map(o=>`${o.name}: ${optLabel(o)}`),...(st.pmode==='mix'?['','Panel by panel:',...actIdx().map(i=>`  ${PANEL_NAMES[i]}: ${st.pmats[i]}`),'']:[]),...colLines(),`Price: ${eur(total())} before shipping`,'',`Name: ${name}`,`Email: ${email}`];
  if(place)lines.push(`Location: ${place}`);if(notes)lines.push('',`Notes: ${notes}`);
  const txt=lines.join('\n');
  $('reqtext').textContent=txt;

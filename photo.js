@@ -50,7 +50,7 @@ export function startPhoto( d, canvas, { onProgress, maxSamples = 500, ledPower 
 		rig.rotation.z = Math.PI;
 		rig.position.y = 62;
 
-	}
+	} else rig.position.y = d.rigY || 0;
 
 	// materials
 	const FRAME = {
