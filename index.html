@@ -74,6 +74,10 @@ fieldset.sub{border-top:0;padding-top:4px}
 fieldset.sub legend .lt{font-weight:400;color:var(--mute);font-size:14px}
 .cnote{font-size:13px;line-height:1.3;color:#bdbcc2}
 .presets{margin:0 0 22px}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.phead .ptitle{margin:0}
+.pur{display:inline-flex;gap:6px;margin-left:auto}
+.urb.sm{min-height:36px;padding:0 10px;font-size:13px;gap:5px}
 .ptitle{margin:0 0 10px;font-size:14px;color:var(--mute)}
 .plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .preset{display:flex;gap:10px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;color:var(--ink);cursor:pointer;min-height:56px;font:inherit}
@@ -162,10 +166,10 @@ body{padding-bottom:76px}
   <div class="side">
     <div class="head">
       <h1>Triangle light sculpture</h1>
-      <p class="lede">A three-legged star of rods and panels, about 47 cm tall, lit from inside by bare COB LEDs. Built to order. Start from a look, or choose every part yourself.</p>
+      <p class="lede" id="lede">A three-legged star of rods and panels, about 47 cm tall, lit from inside by bare COB LEDs. Built to order. Start from a look, or choose every part yourself.</p>
       <div class="price"><b id="price">€240</b><small id="pricesub">built to order</small></div>
     </div>
-    <div class="presets"><p class="ptitle">Start from a look</p><div class="plist" id="plist"></div></div>
+    <div class="presets"><div class="phead"><p class="ptitle">Start from a look</p><span class="pur"><button type="button" class="urb sm" id="undoT" disabled title="Undo (Ctrl/Cmd+Z)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M7 3L3 7l4 4M3.5 7H12a5 5 0 010 10H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Undo</span></button><button type="button" class="urb sm" id="redoT" disabled title="Redo (Shift+Ctrl/Cmd+Z)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M13 3l4 4-4 4M16.5 7H8a5 5 0 000 10h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Redo</span></button></span></div><div class="plist" id="plist"></div></div>
     <form id="opts" onsubmit="return false"></form>
     <div class="cta">
       <a class="btn" href="#order">Request this build</a>
@@ -218,7 +222,7 @@ body{padding-bottom:76px}
 <section class="band" id="details"><div class="wrap details">
   <div>
     <h2>How it's built</h2>
-    <p>Twenty-six rods meet at shaped joints: one at the top, three at the feet and three at the knees, with a spacer at every rod end. Twenty-one panels sit in the faces, outer and inner. The LEDs sit bare inside, on flat wafers: one in the centre holder, and on four-light builds one more cutting through each small inner panel.</p>
+    <p id="builttext">Twenty-six rods meet at shaped joints: one at the top, three at the feet and three at the knees, with a spacer at every rod end. Twenty-one panels sit in the faces, outer and inner. The LEDs sit bare inside, on flat wafers: one in the centre holder, and on four-light builds one more cutting through each small inner panel.</p>
     <div class="parts">
       <div class="part"><svg viewBox="0 0 120 70"><polygon points="60,6 112,64 8,64" fill="none" stroke="#c9a26b" stroke-width="5" stroke-linejoin="round"/></svg><b>Rods</b><span>Black, steel, oak, walnut or acrylic</span></div>
       <div class="part"><svg viewBox="0 0 120 70"><defs><linearGradient id="pm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d838b"/><stop offset=".5" stop-color="#e8ecef"/><stop offset="1" stop-color="#5d636b"/></linearGradient></defs><polygon points="60,8 108,62 12,62" fill="url(#pm)"/></svg><b>Panels</b><span>Six finishes, chosen panel by panel</span></div>
@@ -227,8 +231,8 @@ body{padding-bottom:76px}
   </div>
   <div>
     <table class="spec">
-      <tr><th>Size</th><td>About 47 cm tall, 47 cm across</td></tr>
-      <tr><th>Form</th><td>Three-legged star: 26 rods, 48 spacers, 7 joints, 21 panels</td></tr>
+      <tr><th>Size</th><td id="specsize">About 47 cm tall, 47 cm across</td></tr>
+      <tr><th>Form</th><td id="specform">Three-legged star: 26 rods, 48 spacers, 10 joints, 21 panels</td></tr>
       <tr><th>Mounting</th><td>Stands on its feet, or hangs from a single pendant cord</td></tr>
       <tr><th>Light source</th><td>COB LEDs on finned metal heatsinks</td></tr>
       <tr><th>Your build</th><td id="specbuild">Black rods, clear panels, 1 LED</td></tr>
@@ -414,11 +418,21 @@ const colWords=()=>{const u=usedCols();return new Set(u).size===1?col(u[0]).labe
 const buildName=()=>`${pick('frame').label} rods, ${panelPhrase()}, ${pick('leds').label}, ${colWords()}${st.mount==='hang'?', hanging':''}`;
 const colLines=()=>usedCols().map((v,i)=>`${nLed()>1?(i+1)+' · '+LEDNAMES[i]:'LED'}: ${col(v).label}`);
 
+const SHAPE_INFO={
+ full:{size:'About 47 cm tall, 47 cm across',form:'Three-legged star: 26 rods, 48 spacers, 10 joints, 21 panels',
+  lede:'A three-legged star of rods and panels, about 47 cm tall, lit from inside by bare COB LEDs. Built to order. Start from a look, or choose every part yourself.',
+  built:'Twenty-six rods meet at shaped joints: one at the top, three at the knees, three inside and three at the feet, with a spacer at every rod end. Twenty-one panels sit in the faces, outer and inner. The LEDs sit bare inside, on flat wafers: one in the centre holder, and on four-light builds one more cutting through each small inner panel.'},
+ sector:{size:'About 32 cm tall, 24 cm across',form:'Top section: 15 rods, 30 spacers, 7 joints, 12 panels',
+  lede:'The top of the star on its own: a compact faceted lantern about 32 cm tall, lit from inside by bare COB LEDs. Built to order. Start from a look, or choose every part yourself.',
+  built:'Fifteen rods meet at seven shaped joints: one at the top, three at the knees and three inside, with a spacer at every rod end. Twelve panels close the form, outer and inner. The LEDs sit bare inside, on flat wafers: one in the centre holder, and on four-light builds one more cutting through each small inner panel.'},
+ lander:{size:'About 40 cm tall, 40 cm across the feet',form:'Top section on three legs: 18 rods, 33 spacers, 7 joints, 12 panels',
+  lede:'The top of the star standing on three splayed legs, about 40 cm tall, lit from inside by bare COB LEDs. Built to order. Start from a look, or choose every part yourself.',
+  built:'Fifteen rods and seven shaped joints make the faceted head; three more rods run from the knees to the floor as legs, ending in rounded tips. There is a spacer at every joined rod end, and twelve panels close the form. The LEDs sit bare inside, on flat wafers: one in the centre holder, and on four-light builds one more cutting through each small inner panel.'}};
 const NOTES={'shape:full':'The whole three-legged star','shape:sector':'Just the top: smaller, 12 panels','shape:lander':'The top on three splayed legs','mount:stand':'Stands on its base','mount:hang':'Hangs from one pendant cord','frame:black':'Matte, disappears in the dark','frame:steel':'Bare metal, soft sheen','frame:oak':'Warm mid-brown wood','frame:walnut':'Deep, dark wood','frame:clearacr':'Glassy, carries light along the rods','frame:smokeacr':'Tinted and moody','panels:mirror':'Bounces light back inside','panels:clear':'Shows the LED as an object','panels:smoked':'Dims and warms the light','panels:mesh':'Patterned, see-through light','panels:paper':'Soft glow, hides the LED','panels:none':'Open face, bare light','leds:1':'One light in the centre','leds:4':'Centre plus one in each wing'};
 const STEP={shape:1,mount:2,frame:3,panels:4,leds:5};
 const fmtAdd=a=>a>0?'+ '+eur(a):a<0?'− '+eur(-a):'Included';
 $('opts').innerHTML=OPTS.map(o=>`<fieldset id="fs-${o.id}"><legend><span class="lt"><i class="sn">${STEP[o.id]}</i>${o.name}</span><span id="lg-${o.id}"></span></legend><div class="choices">${o.choices.map(c=>`<div class="choice"><input type="radio" name="${o.id}" id="opt-${o.id}-${c.v}" value="${c.v}"><label for="opt-${o.id}-${c.v}"><span class="sw" style="background:${c.sw}"></span><span class="cname">${c.label}</span><span class="cnote">${NOTES[o.id+':'+c.v]||''}</span><span class="cadd">${fmtAdd(c.add)}</span></label></div>`).join('')}</div></fieldset>`).join('');
-$('fs-panels').insertAdjacentHTML('beforeend',`<div class="pm" role="radiogroup" aria-label="How panels are finished"><span><input type="radio" name="pmode" id="pm-all" value="all"><label for="pm-all">One finish for all</label></span><span><input type="radio" name="pmode" id="pm-mix" value="mix"><label for="pm-mix">Customise each panel</label></span></div><div id="mixui" hidden><p class="hint">Pick a finish above, then tap a panel on the 3D view to apply it. Choose No panel to take one out.</p><div class="pm reach" role="radiogroup" aria-label="Which panels you can tap"><span><input type="radio" name="layer" id="ly-all" value="all" checked><label for="ly-all">All panels</label></span><span><input type="radio" name="layer" id="ly-inner" value="inner"><label for="ly-inner">Inner panels only</label></span></div><div class="quick"><span>Paint</span><button type="button" data-fill="all" id="fillAll">All 21</button><button type="button" data-fill="ext" id="fillExt">Outer 12</button><button type="button" data-fill="int" id="fillInt">Inner 9</button><button type="button" id="undo">Undo</button></div><p class="pcount" id="pcount"></p></div>`);
+$('fs-panels').insertAdjacentHTML('beforeend',`<div class="pm" role="radiogroup" aria-label="How panels are finished"><span><input type="radio" name="pmode" id="pm-all" value="all"><label for="pm-all">One finish for all</label></span><span><input type="radio" name="pmode" id="pm-mix" value="mix"><label for="pm-mix">Customise each panel</label></span><span class="pur"><button type="button" class="urb sm" id="undoP" disabled title="Undo (Ctrl/Cmd+Z)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M7 3L3 7l4 4M3.5 7H12a5 5 0 010 10H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Undo</span></button><button type="button" class="urb sm" id="redoP" disabled title="Redo (Shift+Ctrl/Cmd+Z)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M13 3l4 4-4 4M16.5 7H8a5 5 0 000 10h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Redo</span></button></span></div><div id="mixui" hidden><p class="hint">Pick a finish above, then tap a panel on the 3D view to apply it. Choose No panel to take one out.</p><div class="pm reach" role="radiogroup" aria-label="Which panels you can tap"><span><input type="radio" name="layer" id="ly-all" value="all" checked><label for="ly-all">All panels</label></span><span><input type="radio" name="layer" id="ly-inner" value="inner"><label for="ly-inner">Inner panels only</label></span></div><div class="quick"><span>Paint</span><button type="button" data-fill="all" id="fillAll">All 21</button><button type="button" data-fill="ext" id="fillExt">Outer 12</button><button type="button" data-fill="int" id="fillInt">Inner 9</button></div><p class="pcount" id="pcount"></p></div>`);
 $('opts').prepend($('fs-mount'));$('opts').prepend($('fs-shape'));
 $('fs-leds').insertAdjacentHTML('afterend','<fieldset id="colfs" class="sub"><legend><span class="lt">Light colours</span><span id="lg-col"></span></legend><div id="colrows"></div></fieldset>');
 let shownLeds=0;
@@ -433,20 +447,20 @@ function sync(){
  usedCols().forEach((v,i)=>{$('col-'+i+'-'+v).checked=true;$('cn-'+i).textContent=col(v).label});
  $('lg-col').textContent=new Set(usedCols()).size===1?col(st.colors[0]).label:'Mixed';
  const t=eur(total());$('price').textContent=t;$('mprice').textContent=t;
- $('specbuild').textContent=buildName();$('mbuild').textContent=buildName();
+ $('specbuild').textContent=buildName();{const I=SHAPE_INFO[st.shape]||SHAPE_INFO.full;$('specsize').textContent=I.size;$('specform').textContent=I.form;$('lede').textContent=I.lede;$('builttext').textContent=I.built}$('mbuild').textContent=buildName();
  $('sum').innerHTML=`<dt>Base</dt><dd>Triangle sculpture</dd><dd class="num">${eur(BASE)}</dd>`+OVIEW.map(o=>{const a=optAdd(o);return `<dt>${o.name}</dt><dd>${esc(optLabel(o))}</dd><dd class="num">${a?fmtAdd(a):'—'}</dd>`}).join('')+colLines().map((l,i)=>`<dt>${i?'':'Colours'}</dt><dd>${esc(l)}</dd><dd class="num">—</dd>`).join('')+`<dt class="tot">Total</dt><dd class="tot">before shipping</dd><dd class="num tot">${t}</dd>`;
  const cur=JSON.stringify(st);if(saved!==null&&cur!==saved&&!restoring){hist.push(saved);if(hist.length>100)hist.shift();fut=[]}saved=cur;
- for(const id of['undoG','undo'])if($(id))$(id).disabled=!hist.length;$('redoG').disabled=!fut.length;
+ for(const k of['G','P','T']){$('undo'+k).disabled=!hist.length;$('redo'+k).disabled=!fut.length}
  try{localStorage.setItem('triangle-cfg',cur)}catch(e){}
 }
 $('opts').addEventListener('change',e=>{const n=e.target.name;if(!n)return;if(n.startsWith('col-'))st.colors[+n.slice(4)]=e.target.value;else if(n==='layer'){view=e.target.value;setHint()}else if(n==='pmode'){if(e.target.value==='mix'&&st.pmode==='all'&&new Set(actIdx().map(i=>st.pmats[i])).size===1)st.pmats=st.pmats.map(()=>st.panels);st.pmode=e.target.value}else st[n]=e.target.value;sync()});
 function paint(idx){for(const i of idx)st.pmats[i]=st.panels;sync();applyConfig()}
-$('opts').addEventListener('click',e=>{const f=e.target.closest('[data-fill]');if(f){const k=f.dataset.fill;paint(actIdx().filter(i=>k==='all'||(k==='ext')===!!PANEL_EXT[i]))}if(e.target.id==='undo')undoG()});
+$('opts').addEventListener('click',e=>{const f=e.target.closest('[data-fill]');if(f){const k=f.dataset.fill;paint(actIdx().filter(i=>k==='all'||(k==='ext')===!!PANEL_EXT[i]))}});
 $('opts').addEventListener('click',e=>{if(e.target.id==='sameall'){st.colors=st.colors.map(()=>st.colors[0]);sync();applyConfig()}});
 function undoG(){if(!hist.length)return;fut.push(saved);restoring=true;st=JSON.parse(hist.pop());sync();applyConfig();restoring=false;flash('Undone')}
 function redoG(){if(!fut.length)return;hist.push(saved);restoring=true;st=JSON.parse(fut.pop());sync();applyConfig();restoring=false;flash('Redone')}
 let flashT;function flash(t){const f=$('flash');f.textContent=t;f.classList.add('on');clearTimeout(flashT);flashT=setTimeout(()=>f.classList.remove('on'),1100)}
-$('undoG').addEventListener('click',undoG);$('redoG').addEventListener('click',redoG);
+for(const k of['G','P','T']){$('undo'+k).addEventListener('click',undoG);$('redo'+k).addEventListener('click',redoG)}
 document.addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey)return;const t=e.target;if(t&&(t.tagName==='INPUT'&&t.type!=='radio'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'))return;const k=e.key.toLowerCase();
  if(k==='z'&&!e.shiftKey){e.preventDefault();undoG()}else if(k==='z'&&e.shiftKey||k==='y'){e.preventDefault();redoG()}});
 $('reset').addEventListener('click',()=>{st=fresh();sync()});
@@ -457,7 +471,7 @@ const PRESETS=[
  {name:'Pendant',note:'Hanging, steel and clear, cool light',sw:'linear-gradient(100deg,#5f646b,#a9aeb5 40%,#7b8087 55%,#5a5f66)',cfg:{mount:'hang',frame:'steel',panels:'clear',leds:'1',colors:['cool','cool','cool','cool']}}];
 $('plist').innerHTML=PRESETS.map((p,i)=>`<button type="button" class="preset" data-p="${i}"><i style="background:${p.sw}"></i><span><b>${p.name}</b><small>${p.note}</small></span></button>`).join('');
 document.querySelector('.trio').addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;st.pmode='all';st.panels=b.dataset.try;st.leds='4';sync();applyConfig();document.getElementById('configure').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
-$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const c=PRESETS[+b.dataset.p].cfg;st=Object.assign(fresh(),JSON.parse(JSON.stringify(c)));sync();applyConfig()});
+$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const c=PRESETS[+b.dataset.p].cfg;st=Object.assign(fresh(),{shape:st.shape},JSON.parse(JSON.stringify(c)));sync();applyConfig()});
 
 /* ---------- sculpture: real model from Fusion ---------- */
 const stage=$('stage'),cv=$('gl'),msg=$('loadmsg');
@@ -479,7 +493,7 @@ let job=null,photoMod=null;const PMAX=250;
 const pstat=t=>{$('pstat').textContent=t};
 async function openPhoto(){if(!api)return;const pm=$('pmodal');pm.hidden=false;$('psave').disabled=true;$('pfinish').disabled=false;$('pbar').style.width='0';$('pclose').focus();
  pstat('Loading ray tracer…');const d=api.photoData();const W=window.__photoW||(innerWidth<700?900:1400);d.w=W;d.h=Math.round(W/d.aspect);d.tiles=1;const c=$('pcv');
- try{photoMod=photoMod||await import('./photo.js?b=9')}catch(e){pstat('Could not load the ray tracer: '+(e&&e.message||e));return}
+ try{photoMod=photoMod||await import('./photo.js?b=10')}catch(e){pstat('Could not load the ray tracer: '+(e&&e.message||e));return}
  pstat('Preparing scene…');await new Promise(r=>setTimeout(r,30));const t0=performance.now();
  try{job=photoMod.startPhoto(d,c,{maxSamples:PMAX,ledPower:d.ledPower,onProgress:(n,done)=>{const f=Math.min(1,n/PMAX);$('pbar').style.width=(f*100).toFixed(1)+'%';$('psave').disabled=n<2;
    if(done){pstat('Done. '+Math.round(n)+' passes.');$('pfinish').disabled=true;return}
@@ -514,6 +528,7 @@ async function loadModel(url){
   const q=new Uint16Array(ab,base+p.vOff,p.vCount*3),pos=new Float32Array(q.length);
   for(let i=0;i<q.length;i++){const a=i%3;pos[i]=hdr.lo[a]+q[i]/65535*(hdr.hi[a]-hdr.lo[a])}
   let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  if(p.uOff!=null)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(ab,base+p.uOff,p.vCount*2),2));
   g.setIndex(new THREE.BufferAttribute(new Uint32Array(ab,base+p.iOff,p.iCount),1));
   g=g.toNonIndexed();g.computeVertexNormals();
   if(p.name.startsWith('panel:')){const P=g.attributes.position.array,n=new THREE.Vector3(),A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3();let best=0;for(let i=0;i<P.length;i+=9){A.set(P[i],P[i+1],P[i+2]);B.set(P[i+3],P[i+4],P[i+5]).sub(A);C.set(P[i+6],P[i+7],P[i+8]).sub(A);B.cross(C);const l=B.length();if(l>best){best=l;n.copy(B)}}n.normalize();
@@ -549,12 +564,20 @@ function frameGeo(g,w){const{n,u,v}=g.userData.basis,P=g.attributes.position.arr
  const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));fg.computeVertexNormals();return fg}
 function hotTex(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.95)');g.addColorStop(.5,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
 function fadeTex(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fff');g.addColorStop(.35,'#fff');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
+function grainCanvas(kind){const W=256,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');let sd=kind==='oak'?7:kind==='walnut'?13:29;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+ const pal={oak:['#86613a','#6b4a28','#a07a4c'],walnut:['#2a1810','#1a0e08','#3b2416'],steel:['#8d939b','#7d838b','#a3a9b1']}[kind];
+ x.fillStyle=pal[0];x.fillRect(0,0,W,H);
+ const n=kind==='steel'?900:220;for(let i=0;i<n;i++){const px=rnd()*W,w=kind==='steel'?.6+rnd()*.8:.8+rnd()*3.2,a=kind==='steel'?.18+rnd()*.25:.25+rnd()*.5;x.strokeStyle=rnd()<.55?pal[1]:pal[2];x.globalAlpha=a;x.lineWidth=w;x.beginPath();
+  const amp=kind==='steel'?0:2+rnd()*5,fr=.002+rnd()*.006,ph=rnd()*6;for(let y=0;y<=H;y+=16){const xx=px+amp*Math.sin(y*fr*6.283+ph);y?x.lineTo(xx,y):x.moveTo(xx,y)}x.stroke()}
+ if(kind!=='steel')for(let i=0;i<5;i++){const cy=rnd()*H,cx=rnd()*W,rw=10+rnd()*30;x.globalAlpha=.25;x.strokeStyle=pal[1];x.lineWidth=1.2;for(let k=1;k<6;k++){x.beginPath();x.ellipse(cx,cy,rw*k/5,rw*k*3/5,0,0,6.283);x.stroke()}}
+ x.globalAlpha=1;return c}
+function grainTex(kind){const t=new THREE.CanvasTexture(grainCanvas(kind));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(kind!=='steel')t.encoding=THREE.sRGBEncoding;return t}
 function glowTex(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,'rgba(255,255,255,.85)');g.addColorStop(.45,'rgba(255,255,255,.24)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
 async function start(){
  if(!window.THREE){msg.textContent='The 3D viewer could not load.';return}
  PAPER_BASE=new THREE.Color(.26,.25,.23);
- const parts=await loadModel('model.txt');const SHP={full:{y:0,t:18,th:40,d:120},sector:{y:-15.2,t:14,th:32,d:88,file:'model_sector.txt?b=1'},lander:{y:-7.01,t:17,th:36,d:110,file:'model_lander.txt?b=3'}};const sparts={},smesh={sector:{},lander:{}},sLoading={};let lastShape=null;
+ const parts=await loadModel('model.txt?b=4');const SHP={full:{y:0,t:18,th:40,d:120},sector:{y:-15.2,t:14,th:32,d:88,file:'model_sector.txt?b=2'},lander:{y:-7.01,t:17,th:36,d:110,file:'model_lander.txt?b=4'}};const sparts={},smesh={sector:{},lander:{}},sLoading={};let lastShape=null;
  const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
  const scene=new THREE.Scene();
@@ -566,9 +589,9 @@ async function start(){
  const hexT=hexTex();
  const M={
   frame:{black:new THREE.MeshStandardMaterial({color:0x17171a,metalness:.4,roughness:.42}),
-   steel:new THREE.MeshStandardMaterial({color:0x8d939b,metalness:1,roughness:.34}),
-   oak:new THREE.MeshStandardMaterial({color:0x7d5a32,metalness:0,roughness:.62}),
-   walnut:new THREE.MeshStandardMaterial({color:0x26160d,metalness:0,roughness:.55}),
+   steel:new THREE.MeshStandardMaterial({color:0xffffff,map:grainTex('steel'),metalness:1,roughness:.38,roughnessMap:grainTex('steel')}),
+   oak:new THREE.MeshStandardMaterial({color:0xffffff,map:grainTex('oak'),metalness:0,roughness:.62}),
+   walnut:new THREE.MeshStandardMaterial({color:0xffffff,map:grainTex('walnut'),metalness:0,roughness:.55}),
    clearacr:new THREE.MeshPhysicalMaterial({color:0xe8f2ff,metalness:0,roughness:.04,clearcoat:1,transparent:true,opacity:.28,depthWrite:false}),
    smokeacr:new THREE.MeshPhysicalMaterial({color:0x2a231c,metalness:0,roughness:.06,clearcoat:1,transparent:true,opacity:.62,depthWrite:false})},
   node:new THREE.MeshStandardMaterial({color:0x111113,metalness:.2,roughness:.6}),
@@ -613,7 +636,7 @@ async function start(){
  api={photoData(){const P={},src=st.shape!=='full'&&sparts[st.shape]?{...parts,...sparts[st.shape]}:parts;for(const k in src){const g=src[k];P[k]={pos:g.attributes.position.array,normal:g.attributes.normal.array,uv:g.attributes.uv?g.attributes.uv.array:null}}
   const names=Object.keys(mesh).filter((k,i)=>k.startsWith('panel:'));
   const ledsD=LEDS[st.leds].map((p,i)=>{const lc=col(st.colors[i]),wh=lc.v==='warm'||lc.v==='cool',sat=new THREE.Color(lc.hex);if(!wh){const h={};sat.getHSL(h);sat.setHSL(h.h,1,.5)}return{p,n:LEDN[st.leds][i],hex:'#'+sat.getHexString()}});
-  return{parts:P,panelNames:names,pmat:names.map((_,i)=>!isAct(i)?'none':st.pmode==='all'?st.panels:st.pmats[i]),rigY:SHP[st.shape].y,borders:frames.map(f=>f.geometry.attributes.position.array),frame:st.frame,leds:ledsD,hang:st.mount==='hang',cam:{pos:cam.position.toArray(),target:ctl.target.toArray(),fov:cam.fov},env:curEnv,hexImage:hexT.image,aspect:stage.clientWidth/stage.clientHeight,ledPower:mode==='off'?0:1}},
+  return{parts:P,panelNames:names,pmat:names.map((_,i)=>!isAct(i)?'none':st.pmode==='all'?st.panels:st.pmats[i]),rigY:SHP[st.shape].y,grain:{oak:M.frame.oak.map.image,walnut:M.frame.walnut.map.image,steel:M.frame.steel.map.image},borders:frames.map(f=>f.geometry.attributes.position.array),frame:st.frame,leds:ledsD,hang:st.mount==='hang',cam:{pos:cam.position.toArray(),target:ctl.target.toArray(),fov:cam.fov},env:curEnv,hexImage:hexT.image,aspect:stage.clientWidth/stage.clientHeight,ledPower:mode==='off'?0:1}},
   render(){const r=stage.getBoundingClientRect(),W=2400,H=Math.round(W*r.height/r.width),pr=renderer.getPixelRatio();setHov(-1);
   renderer.setPixelRatio(1);renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();ctl.update();renderer.render(scene,cam);const url=cv.toDataURL('image/png');renderer.setPixelRatio(pr);fit();
   return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),g=x.createRadialGradient(W/2,H*.28,0,W/2,H*.28,Math.max(W,H)*.85);for(const[o,cl]of ENVS[curEnv].paint)g.addColorStop(o,cl);x.fillStyle=g;x.fillRect(0,0,W,H);x.drawImage(im,0,0);

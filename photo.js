@@ -53,11 +53,21 @@ export function startPhoto( d, canvas, { onProgress, maxSamples = 500, ledPower 
 	} else rig.position.y = d.rigY || 0;
 
 	// materials
+	const tex = ( img, srgb ) => {
+
+		if ( ! img ) return null;
+		const t = new T.CanvasTexture( img );
+		t.wrapS = t.wrapT = T.RepeatWrapping;
+		t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace;
+		return t;
+
+	};
+	const gr = d.grain || {};
 	const FRAME = {
 		black: P( { color: 0x17171a, metalness: 0.4, roughness: 0.42 } ),
-		steel: P( { color: 0x8d939b, metalness: 1, roughness: 0.3 } ),
-		oak: P( { color: 0x7d5a32, roughness: 0.6 } ),
-		walnut: P( { color: 0x26160d, roughness: 0.55 } ),
+		steel: gr.steel ? P( { color: 0xffffff, map: tex( gr.steel, true ), metalness: 1, roughness: 0.34, roughnessMap: tex( gr.steel, false ) } ) : P( { color: 0x8d939b, metalness: 1, roughness: 0.3 } ),
+		oak: gr.oak ? P( { color: 0xffffff, map: tex( gr.oak, true ), roughness: 0.6 } ) : P( { color: 0x7d5a32, roughness: 0.6 } ),
+		walnut: gr.walnut ? P( { color: 0xffffff, map: tex( gr.walnut, true ), roughness: 0.55 } ) : P( { color: 0x26160d, roughness: 0.55 } ),
 		clearacr: P( { color: 0xffffff, transmission: 1, roughness: 0.02, ior: 1.49, thickness: 1 } ),
 		smokeacr: P( { color: 0x6b5a48, transmission: 1, roughness: 0.04, ior: 1.49, thickness: 1 } ),
 	};
