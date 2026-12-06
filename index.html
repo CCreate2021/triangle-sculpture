@@ -97,11 +97,21 @@ fieldset.sub legend .lt{font-weight:400;color:var(--mute);font-size:14px}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:12px}
 .choice{position:relative}
 .choice input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.choice label{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--panel);cursor:pointer;min-height:44px;transition:border-color .15s}
+.choice label{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:8px;padding:11px;background:var(--panel);cursor:pointer;min-height:44px;transition:border-color .15s}
 .choice label:hover{border-color:#3d3d45}
 .choice input:checked+label{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
 .choice input:focus-visible+label{outline:2px solid var(--amber);outline-offset:3px}
-.sw{height:30px;border-radius:4px;display:block}
+.sw{height:26px;border-radius:4px;display:block}
+#fs-shape .sw,#fs-mount .sw{height:44px;background-size:contain!important}
+.capture{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:2px;padding:0 4px 0 10px;border:1px solid var(--line);border-radius:99px;background:#0b0b0dcc;color:var(--mute);z-index:2}
+.capture button{background:none;border:0;color:var(--ink);font:inherit;font-size:13px;padding:0 10px;min-height:36px;cursor:pointer;border-radius:99px}
+.capture button:hover{background:#ffffff12}
+.capture:not(:has(button:not([hidden]))){display:none}
+.stage[data-ui=light] .capture{background:#ffffffd9;border-color:#d4d0c8;color:#55545a}.stage[data-ui=light] .capture button{color:#1b1b1f}
+.painthint{top:58px!important}
+.ctaprice{color:var(--mute);font-size:14px;align-self:center;margin-left:6px}.ctaprice b{color:var(--ink);font-weight:500;font-size:18px;margin-right:4px;font-variant-numeric:tabular-nums}
+.inc{color:var(--mute);font-size:13px}
+.pm .urb span{display:none}.pm .urb.sm{padding:0 9px}
 .cname{font-size:15px;line-height:1.2}
 .cadd{font-size:13px;color:var(--mute);white-space:nowrap}
 .crow{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;align-items:center;padding:8px 0}
@@ -163,6 +173,7 @@ body{padding-bottom:76px}
 <section class="band" id="configure"><div class="wrap cfg">
   <div class="stage" id="stage" aria-label="3D preview of your Triangle sculpture. Drag to turn it, scroll or pinch to zoom." title="Drag to turn · pinch or scroll to zoom" role="img">
     <canvas id="gl" aria-hidden="true"></canvas><p class="painthint" id="painthint" hidden>Tap a panel to make it <b id="paintname">clear</b></p><p id="loadmsg" class="loadmsg">Loading model…</p>
+    <div class="capture" role="group" aria-label="Save an image of your build"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 6.5h3l1.5-2h5L14 6.5h3v9H3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="10.8" r="2.8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><button type="button" id="renderbtn" hidden title="Quick sharp image of this view">HD image</button><button type="button" id="photobtn" hidden title="Slower, realistic ray-traced photo">Photo render</button></div>
     <div class="stagebar">
       <label class="envpick" for="envsel"><span class="vh">Setting</span><select id="envsel" title="Show it in a different setting"><option value="gallery">Gallery</option><option value="living">Living room</option><option value="night">Dark room</option></select></label>
       <div class="seg" role="group" aria-label="Light preview">
@@ -178,13 +189,10 @@ body{padding-bottom:76px}
       <p class="lede" id="lede">A three-legged star of rods and panels, about 47 cm tall, lit from inside by bare COB LEDs. Built to order. Start from a look, or choose every part yourself.</p>
       <div class="price"><b id="price">€240</b><small id="pricesub">built to order</small></div>
     </div>
-    <div class="presets"><div class="phead"><p class="ptitle">Start from a look</p><span class="pur"><button type="button" class="urb sm" id="undoT" disabled title="Undo (Ctrl/Cmd+Z)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M7 3L3 7l4 4M3.5 7H12a5 5 0 010 10H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Undo</span></button><button type="button" class="urb sm" id="redoT" disabled title="Redo (Shift+Ctrl/Cmd+Z)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M13 3l4 4-4 4M16.5 7H8a5 5 0 000 10h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Redo</span></button></span></div><div class="plist" id="plist"></div></div>
+    <div class="presets"><div class="phead"><p class="ptitle">Start from a look</p><span class="pur"><button type="button" class="urb sm" id="undoT" disabled title="Undo (Ctrl/Cmd+Z)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M7 3L3 7l4 4M3.5 7H12a5 5 0 010 10H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Undo</span></button><button type="button" class="urb sm" id="redoT" disabled title="Redo (Shift+Ctrl/Cmd+Z)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M13 3l4 4-4 4M16.5 7H8a5 5 0 000 10h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Redo</span></button><button type="button" class="urb sm" id="reset" title="Back to the default build">Reset</button></span></div><div class="plist" id="plist"></div></div>
     <form id="opts" onsubmit="return false"></form>
     <div class="cta">
-      <a class="btn" href="#order">Request this build</a>
-      <button class="btn ghost" type="button" id="renderbtn" hidden>Render HD image</button>
-      <button class="btn ghost" type="button" id="photobtn" hidden>Photo render</button>
-      <button class="btn ghost" type="button" id="reset">Reset</button>
+      <a class="btn" href="#order">Request this build</a><span class="ctaprice"><b id="price2">€240</b> before shipping</span>
     </div>
     <p class="note">Prices and copy on this page are placeholders until launch.</p>
   </div>
@@ -232,18 +240,13 @@ body{padding-bottom:76px}
   <div>
     <h2>How it's built</h2>
     <p id="builttext">Twenty-six rods meet at shaped joints: one at the top, three at the feet and three at the knees, with a spacer at every rod end. Twenty-one panels sit in the faces, outer and inner. The LEDs sit bare inside, on flat wafers: one in the centre holder, and on four-light builds one more cutting through each small inner panel.</p>
-    <div class="parts">
-      <div class="part"><svg viewBox="0 0 120 70"><polygon points="60,6 112,64 8,64" fill="none" stroke="#c9a26b" stroke-width="5" stroke-linejoin="round"/></svg><b>Rods</b><span>Wood, metal or acrylic</span></div>
-      <div class="part"><svg viewBox="0 0 120 70"><defs><linearGradient id="pm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d838b"/><stop offset=".5" stop-color="#e8ecef"/><stop offset="1" stop-color="#5d636b"/></linearGradient></defs><polygon points="60,8 108,62 12,62" fill="url(#pm)"/></svg><b>Panels</b><span>Six finishes, chosen panel by panel</span></div>
-      <div class="part"><svg viewBox="0 0 120 70"><circle cx="60" cy="32" r="30" fill="#ffc977" opacity=".18"/><rect x="44" y="40" width="32" height="20" fill="#2a2a30"/><g stroke="#4a4a52" stroke-width="2"><line x1="48" y1="44" x2="48" y2="60"/><line x1="54" y1="44" x2="54" y2="60"/><line x1="60" y1="44" x2="60" y2="60"/><line x1="66" y1="44" x2="66" y2="60"/><line x1="72" y1="44" x2="72" y2="60"/></g><circle cx="60" cy="32" r="9" fill="#fff4dc"/></svg><b>Lights</b><span>1 or 4 COB LEDs, each in its own colour</span></div>
-    </div>
   </div>
   <div>
     <table class="spec">
       <tr><th>Size</th><td id="specsize">About 47 cm tall, 47 cm across</td></tr>
       <tr><th>Form</th><td id="specform">Three-legged star: 26 rods, 48 spacers, 10 joints, 21 panels</td></tr>
       <tr><th>Mounting</th><td>Stands on its feet, or hangs from a single pendant cord</td></tr>
-      <tr><th>Light source</th><td>COB LEDs on finned metal heatsinks</td></tr>
+      <tr><th>Light</th><td>1 or 4 custom wafer LEDs, or a standard E27 smart bulb</td></tr>
       <tr><th>Your build</th><td id="specbuild">Black rods, clear panels, 1 LED</td></tr>
       <tr><th>Made</th><td>By hand, one at a time, by Im Ef</td></tr>
       <tr><th>Lead time</th><td>About 3–4 weeks (placeholder)</td></tr>
@@ -465,9 +468,9 @@ function sync(){
  if(shownLeds!==st.leds)renderColors();
  usedCols().forEach((v,i)=>{$('col-'+i+'-'+v).checked=true;$('cn-'+i).textContent=col(v).label});
  $('lg-col').textContent=new Set(usedCols()).size===1?col(st.colors[0]).label:'Mixed';
- const t=eur(total());$('price').textContent=t;$('mprice').textContent=t;
+ const t=eur(total());$('price').textContent=t;$('price2').textContent=t;$('mprice').textContent=t;
  $('specbuild').textContent=buildName();{const I=SHAPE_INFO[st.shape]||SHAPE_INFO.full;$('specsize').textContent=I.size;$('specform').textContent=I.form;$('lede').textContent=I.lede;$('builttext').textContent=I.built}$('mbuild').textContent=buildName();
- $('sum').innerHTML=`<dt>Base</dt><dd>Triangle sculpture</dd><dd class="num">${eur(BASE)}</dd>`+OVIEW.map(o=>{const a=optAdd(o);return `<dt>${o.name}</dt><dd>${esc(optLabel(o))}</dd><dd class="num">${a?fmtAdd(a):'—'}</dd>`}).join('')+colLines().map((l,i)=>`<dt>${i?'':'Colours'}</dt><dd>${esc(l)}</dd><dd class="num">—</dd>`).join('')+`<dt class="tot">Total</dt><dd class="tot">before shipping</dd><dd class="num tot">${t}</dd>`;
+ $('sum').innerHTML=`<dt>Base</dt><dd>Triangle sculpture</dd><dd class="num">${eur(BASE)}</dd>`+OVIEW.map(o=>{const a=optAdd(o);return `<dt>${o.name}</dt><dd>${esc(optLabel(o))}</dd><dd class="num">${a?fmtAdd(a):'<span class="inc">Included</span>'}</dd>`}).join('')+colLines().map((l,i)=>`<dt>${i?'':'Colours'}</dt><dd>${esc(l)}</dd><dd class="num">—</dd>`).join('')+`<dt class="tot">Total</dt><dd class="tot">before shipping</dd><dd class="num tot">${t}</dd>`;
  const cur=JSON.stringify(st),key=lookKey();if(saved!==null&&key!==savedKey&&!restoring){hist.push(saved);if(hist.length>100)hist.shift();fut=[]}saved=cur;savedKey=key;
  for(const k of['G','P','T']){$('undo'+k).disabled=!hist.length;$('redo'+k).disabled=!fut.length}
  try{localStorage.setItem('triangle-cfg',cur)}catch(e){}
