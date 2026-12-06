@@ -406,16 +406,19 @@ const PANEL_ADD=Object.fromEntries(OPTS[1].choices.map(c=>[c.v,c.add/21]));
 const PWORD={mirror:'mirror',clear:'clear',smoked:'smoked',mesh:'hex mesh',paper:'paper',none:'removed'};
 const DEF={shape:'full',mount:'stand',frame:'steel',panels:'clear',leds:'1',colors:['warm','warm','warm','warm'],pmode:'all',pmats:Array(21).fill('clear')};
 const fresh=()=>({...DEF,colors:[...DEF.colors],pmats:[...DEF.pmats]});
-let st=fresh(),view='all',hist=[],fut=[],saved=null,restoring=false;
+let st=fresh(),view='all',hist=[],fut=[],saved=null,savedKey=null,restoring=false;
+const lookKey=()=>JSON.stringify({...st,pmode:0,panels:0});
 try{const s=JSON.parse(localStorage.getItem('triangle-cfg')||'null');if(s){for(const o of OPTS)if(o.choices.some(c=>c.v===s[o.id]))st[o.id]=s[o.id];if(Array.isArray(s.colors))s.colors.slice(0,4).forEach((v,i)=>{if(COLORS.some(c=>c.v===v))st.colors[i]=v});if(s.pmode==='mix')st.pmode='mix';if(Array.isArray(s.pmats))s.pmats.slice(0,21).forEach((v,i)=>{if(v in PANEL_ADD)st.pmats[i]=v})}}catch(e){}
+if(st.pmode!=='mix')st.pmats=st.pmats.map(()=>st.panels);
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=n=>'€'+n.toLocaleString('en-IE');
 const pick=id=>OPTS.find(o=>o.id===id).choices.find(c=>c.v===st[id]);
-const panelAdd=()=>st.pmode==='all'?Math.round(pick('panels').add*actIdx().length/21):Math.round(actIdx().reduce((t,i)=>t+PANEL_ADD[st.pmats[i]],0));
-const panelLabel=()=>{if(st.pmode==='all')return pick('panels').label;const n={};for(const i of actIdx()){const v=st.pmats[i];n[v]=(n[v]||0)+1}const k=Object.keys(n);return k.length===1?OPTS[1].choices.find(c=>c.v===k[0]).label:Object.keys(PWORD).filter(v=>n[v]).map(v=>n[v]+' '+PWORD[v]).join(', ')};
-const panelPhrase=()=>st.pmode==='all'?(st.panels==='none'?'no panels':pick('panels').label.toLowerCase()+' panels'):panelLabel().toLowerCase()+' panels';
+const panelAdd=()=>Math.round(actIdx().reduce((t,i)=>t+PANEL_ADD[st.pmats[i]],0));
+const panelLabel=()=>{const n={};for(const i of actIdx()){const v=st.pmats[i];n[v]=(n[v]||0)+1}const k=Object.keys(n);return k.length===1?OPTS[1].choices.find(c=>c.v===k[0]).label:Object.keys(PWORD).filter(v=>n[v]).map(v=>n[v]+' '+PWORD[v]).join(', ')};
+const uniformPanel=()=>{const a=actIdx().map(i=>st.pmats[i]);return new Set(a).size===1?a[0]:null};
+const panelPhrase=()=>uniformPanel()==='none'?'no panels':panelLabel().toLowerCase()+' panels';
 function setHint(){const h=$('painthint'),rm=st.panels==='none';h.firstChild.textContent=(view==='inner'?'Inner panels: tap one to ':'Tap a panel to ')+(rm?'':'make it ');$('paintname').textContent=rm?'remove it':pick('panels').label.toLowerCase()}
 const optAdd=o=>o.id==='panels'?panelAdd():pick(o.id).add;
 const optLabel=o=>o.id==='panels'?panelLabel():pick(o.id).label;
@@ -453,6 +456,7 @@ function renderColors(){shownLeds=nLed();$('colrows').innerHTML=st.colors.slice(
 function sync(){
  for(const o of OPTS){$('opt-'+o.id+'-'+st[o.id]).checked=true;$('lg-'+o.id).textContent=pick(o.id).label}
  {const fc=OPTS[0].choices.find(c=>c.v===st.frame),mat=fc.mat;if(st.frame!==lastFrame||!viewMat){viewMat=mat;lastFrame=st.frame}$('fmat-'+viewMat).checked=true;for(const m of MATS)$('fmat-'+m.v).nextElementSibling.classList.toggle('has',m.v===mat);for(const c of OPTS[0].choices)$('opt-frame-'+c.v).closest('.choice').hidden=c.mat!==viewMat;$('lg-frame').textContent=MATS.find(m=>m.v===mat).label+' · '+fc.label}
+ if(st.pmode==='all'){const u=uniformPanel();if(u===null){for(const c of OPTS[1].choices)$('opt-panels-'+c.v).checked=false;$('lg-panels').textContent='Mixed · pick one to apply to all'}else{$('opt-panels-'+u).checked=true;$('lg-panels').textContent=OPTS[1].choices.find(c=>c.v===u).label}}
  const mix=st.pmode==='mix';
  for(const c of OPTS[1].choices){const el=document.querySelector(`label[for=opt-panels-${c.v}] .cadd`),per=PANEL_ADD[c.v];el.textContent=!c.add?'Included':mix?'+ €'+per.toFixed(2)+' a panel':'+ '+eur(c.add)}$('pm-'+st.pmode).checked=true;$('mixui').hidden=!mix;$('painthint').hidden=!mix;
  if(mix){$('lg-panels').textContent=st.panels==='none'?'Removing panels':'Painting with '+pick('panels').label;$('pcount').textContent=panelLabel()+(new Set(actIdx().map(i=>st.pmats[i])).size>1?'':' on all '+actIdx().length);{const a=actIdx(),e=a.filter(i=>PANEL_EXT[i]).length;$('fillAll').textContent='All '+a.length;$('fillExt').textContent='Outer '+e;$('fillInt').textContent='Inner '+(a.length-e)};setHint();}
@@ -462,11 +466,11 @@ function sync(){
  const t=eur(total());$('price').textContent=t;$('mprice').textContent=t;
  $('specbuild').textContent=buildName();{const I=SHAPE_INFO[st.shape]||SHAPE_INFO.full;$('specsize').textContent=I.size;$('specform').textContent=I.form;$('lede').textContent=I.lede;$('builttext').textContent=I.built}$('mbuild').textContent=buildName();
  $('sum').innerHTML=`<dt>Base</dt><dd>Triangle sculpture</dd><dd class="num">${eur(BASE)}</dd>`+OVIEW.map(o=>{const a=optAdd(o);return `<dt>${o.name}</dt><dd>${esc(optLabel(o))}</dd><dd class="num">${a?fmtAdd(a):'—'}</dd>`}).join('')+colLines().map((l,i)=>`<dt>${i?'':'Colours'}</dt><dd>${esc(l)}</dd><dd class="num">—</dd>`).join('')+`<dt class="tot">Total</dt><dd class="tot">before shipping</dd><dd class="num tot">${t}</dd>`;
- const cur=JSON.stringify(st);if(saved!==null&&cur!==saved&&!restoring){hist.push(saved);if(hist.length>100)hist.shift();fut=[]}saved=cur;
+ const cur=JSON.stringify(st),key=lookKey();if(saved!==null&&key!==savedKey&&!restoring){hist.push(saved);if(hist.length>100)hist.shift();fut=[]}saved=cur;savedKey=key;
  for(const k of['G','P','T']){$('undo'+k).disabled=!hist.length;$('redo'+k).disabled=!fut.length}
  try{localStorage.setItem('triangle-cfg',cur)}catch(e){}
 }
-$('opts').addEventListener('change',e=>{const n=e.target.name;if(!n)return;if(n.startsWith('col-'))st.colors[+n.slice(4)]=e.target.value;else if(n==='fmat'){viewMat=e.target.value}else if(n==='layer'){view=e.target.value;setHint()}else if(n==='pmode'){if(e.target.value==='mix'&&st.pmode==='all'&&new Set(actIdx().map(i=>st.pmats[i])).size===1)st.pmats=st.pmats.map(()=>st.panels);st.pmode=e.target.value}else st[n]=e.target.value;sync()});
+$('opts').addEventListener('change',e=>{const n=e.target.name;if(!n)return;if(n.startsWith('col-'))st.colors[+n.slice(4)]=e.target.value;else if(n==='fmat'){viewMat=e.target.value}else if(n==='layer'){view=e.target.value;setHint()}else if(n==='pmode'){st.pmode=e.target.value}else if(n==='panels'){st.panels=e.target.value;if(st.pmode==='all')st.pmats=st.pmats.map(()=>st.panels)}else st[n]=e.target.value;sync()});
 function paint(idx){for(const i of idx)st.pmats[i]=st.panels;sync();applyConfig()}
 $('opts').addEventListener('click',e=>{const f=e.target.closest('[data-fill]');if(f){const k=f.dataset.fill;paint(actIdx().filter(i=>k==='all'||(k==='ext')===!!PANEL_EXT[i]))}});
 $('opts').addEventListener('click',e=>{if(e.target.id==='sameall'){st.colors=st.colors.map(()=>st.colors[0]);sync();applyConfig()}});
@@ -483,8 +487,8 @@ const PRESETS=[
  {name:'Prism',note:'Hex mesh outside, clear inside, colour',sw:'conic-gradient(#ff3b3b,#2fd47a,#3d7dff,#a65cff,#ff3b3b)',cfg:{frame:'steel',pmode:'mix',panels:'mesh',pmats:PANEL_EXT.map(e=>e?'mesh':'clear'),leds:'4',colors:['cool','red','blue','green']}},
  {name:'Pendant',note:'Hanging, steel and clear, cool light',sw:'linear-gradient(100deg,#5f646b,#a9aeb5 40%,#7b8087 55%,#5a5f66)',cfg:{mount:'hang',frame:'steel',panels:'clear',leds:'1',colors:['cool','cool','cool','cool']}}];
 $('plist').innerHTML=PRESETS.map((p,i)=>`<button type="button" class="preset" data-p="${i}"><i style="background:${p.sw}"></i><span><b>${p.name}</b><small>${p.note}</small></span></button>`).join('');
-document.querySelector('.trio').addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;st.pmode='all';st.panels=b.dataset.try;st.leds='4';sync();applyConfig();document.getElementById('configure').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
-$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const c=PRESETS[+b.dataset.p].cfg;st=Object.assign(fresh(),{shape:st.shape},JSON.parse(JSON.stringify(c)));sync();applyConfig()});
+document.querySelector('.trio').addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;st.pmode='all';st.panels=b.dataset.try;st.pmats=st.pmats.map(()=>st.panels);st.leds='4';sync();applyConfig();document.getElementById('configure').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const c=PRESETS[+b.dataset.p].cfg;st=Object.assign(fresh(),{shape:st.shape},JSON.parse(JSON.stringify(c)));if(!c.pmats)st.pmats=st.pmats.map(()=>st.panels);sync();applyConfig()});
 
 /* ---------- sculpture: real model from Fusion ---------- */
 const stage=$('stage'),cv=$('gl'),msg=$('loadmsg');
@@ -650,7 +654,7 @@ async function start(){
  api={photoData(){const P={},src=st.shape!=='full'&&sparts[st.shape]?{...parts,...sparts[st.shape]}:parts;for(const k in src){const g=src[k];P[k]={pos:g.attributes.position.array,normal:g.attributes.normal.array,uv:g.attributes.uv?g.attributes.uv.array:null}}
   const names=Object.keys(mesh).filter((k,i)=>k.startsWith('panel:'));
   const ledsD=LEDS[st.leds].map((p,i)=>{const lc=col(st.colors[i]),wh=lc.v==='warm'||lc.v==='cool',sat=new THREE.Color(lc.hex);if(!wh){const h={};sat.getHSL(h);sat.setHSL(h.h,1,.5)}return{p,n:LEDN[st.leds][i],hex:'#'+sat.getHexString()}});
-  return{parts:P,panelNames:names,pmat:names.map((_,i)=>!isAct(i)?'none':st.pmode==='all'?st.panels:st.pmats[i]),rigY:SHP[st.shape].y,grain:{oak:M.frame.oak.map.image,walnut:M.frame.walnut.map.image,mahogany:M.frame.mahogany.map.image,steel:M.frame.steel.map.image},borders:frames.map(f=>f.geometry.attributes.position.array),frame:st.frame,leds:ledsD,hang:st.mount==='hang',cam:{pos:cam.position.toArray(),target:ctl.target.toArray(),fov:cam.fov},env:curEnv,hexImage:hexT.image,aspect:stage.clientWidth/stage.clientHeight,ledPower:mode==='off'?0:1}},
+  return{parts:P,panelNames:names,pmat:names.map((_,i)=>!isAct(i)?'none':st.pmats[i]),rigY:SHP[st.shape].y,grain:{oak:M.frame.oak.map.image,walnut:M.frame.walnut.map.image,mahogany:M.frame.mahogany.map.image,steel:M.frame.steel.map.image},borders:frames.map(f=>f.geometry.attributes.position.array),frame:st.frame,leds:ledsD,hang:st.mount==='hang',cam:{pos:cam.position.toArray(),target:ctl.target.toArray(),fov:cam.fov},env:curEnv,hexImage:hexT.image,aspect:stage.clientWidth/stage.clientHeight,ledPower:mode==='off'?0:1}},
   render(){const r=stage.getBoundingClientRect(),W=2400,H=Math.round(W*r.height/r.width),pr=renderer.getPixelRatio();setHov(-1);
   renderer.setPixelRatio(1);renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();ctl.update();renderer.render(scene,cam);const url=cv.toDataURL('image/png');renderer.setPixelRatio(pr);fit();
   return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),g=x.createRadialGradient(W/2,H*.28,0,W/2,H*.28,Math.max(W,H)*.85);for(const[o,cl]of ENVS[curEnv].paint)g.addColorStop(o,cl);x.fillStyle=g;x.fillRect(0,0,W,H);x.drawImage(im,0,0);
@@ -661,7 +665,7 @@ async function start(){
   for(const set of[mesh,smesh.sector,smesh.lander]){set.tube&&(set.tube.material=M.frame[st.frame]);set.node&&(set.node.material=M.node);set.spacer&&(set.spacer.material=M.node)}
   for(const k of['tube','node','spacer']){mesh[k]&&(mesh[k].visible=sh==='full');for(const n of['sector','lander'])smesh[n][k]&&(smesh[n][k].visible=sh===n)}
   const inner=st.pmode==='mix'&&view==='inner';
-  panels.forEach((m,i)=>{const v=st.pmode==='all'?st.panels:st.pmats[i];m.visible=isAct(i)&&(v!=='none'||(inner&&PANEL_EXT[i]));frames[i].visible=isAct(i)&&v==='mesh'&&!(inner&&PANEL_EXT[i]);m.material=inner&&PANEL_EXT[i]?M.ghost:v==='paper'||v==='smoked'?diff[i][v]:(M.panel[v]||M.ghost)});
+  panels.forEach((m,i)=>{const v=st.pmats[i];m.visible=isAct(i)&&(v!=='none'||(inner&&PANEL_EXT[i]));frames[i].visible=isAct(i)&&v==='mesh'&&!(inner&&PANEL_EXT[i]);m.material=inner&&PANEL_EXT[i]?M.ghost:v==='paper'||v==='smoked'?diff[i][v]:(M.panel[v]||M.ghost)});
   for(const set of[mesh,smesh.sector,smesh.lander])for(const k of['tube','node','spacer'])set[k]&&(set[k].material=inner?M.ghostFrame:set[k].material);
   if(st.pmode!=='mix'&&hov>=0)setHov(-1);
   const hang=st.mount==='hang';rig.rotation.z=hang?Math.PI:0;rig.position.y=hang?62:S.y;cables.visible=hang;floor.visible=shadow.visible=!hang;{const dy=(hang?S.th:S.t)-ctl.target.y;ctl.target.y+=dy;cam.position.y+=dy}
