@@ -371,7 +371,8 @@ const OPTS=[
   {v:'hang',label:'Hanging',add:15,sw:"url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 30%27%3E%3Cpath d=%27M50 27L62 9H38z%27 fill=%27none%27 stroke=%27%23cfcdc6%27 stroke-width=%272%27/%3E%3Cpath d=%27M50 9V0%27 stroke=%27%2355545a%27 stroke-width=%271.2%27/%3E%3C/svg%3E') center/contain no-repeat,#0e0e11"}]},
  {id:'shape',name:'Shape',choices:[
   {v:'full',label:'Full star',add:0,sw:"url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 30%27%3E%3Cpath d=%27M50 2L60 16L80 28M50 2L40 16L20 28M40 16L60 16L50 20Z%27 fill=%27none%27 stroke=%27%23cfcdc6%27 stroke-width=%271.6%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E') center/contain no-repeat,#0e0e11"},
-  {v:'sector',label:'Top sector',add:-80,sw:"url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 30%27%3E%3Cpath d=%27M50 3L61 22H39zM39 22L50 27L61 22%27 fill=%27none%27 stroke=%27%23cfcdc6%27 stroke-width=%271.6%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E') center/contain no-repeat,#0e0e11"}]}
+  {v:'sector',label:'Top sector',add:-80,sw:"url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 30%27%3E%3Cpath d=%27M50 3L61 22H39zM39 22L50 27L61 22%27 fill=%27none%27 stroke=%27%23cfcdc6%27 stroke-width=%271.6%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E') center/contain no-repeat,#0e0e11"},
+  {v:'lander',label:'Lander',add:-40,sw:"url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 30%27%3E%3Cpath d=%27M50 2L59 17H41zM41 17L50 21L59 17M41 17L28 29M59 17L72 29M50 21L50 29%27 fill=%27none%27 stroke=%27%23cfcdc6%27 stroke-width=%271.6%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E') center/contain no-repeat,#0e0e11"}]}
 ];
 const OVIEW=['shape','mount','frame','panels','leds'].map(k=>OPTS.find(o=>o.id===k));
 const COLORS=[
@@ -386,7 +387,7 @@ const LEDNAMES=['Centre','Wing','Wing','Wing'];
 const PANEL_NAMES=["FACE_ext_top_RIGHT", "FACE_ext_bottom_LEFT", "FACE_ext_bottom_RIGHT", "FACE_ext_top_LEFT", "FACE_int_BOTTOM", "FACE_int_TOP", "FACE_int_MIDDLE", "FACE_ext_top_RIGHT (1)", "FACE_ext_top_RIGHT (2)", "FACE_ext_bottom_LEFT (1)", "FACE_ext_bottom_LEFT (2)", "FACE_ext_bottom_RIGHT (1)", "FACE_ext_bottom_RIGHT (2)", "FACE_ext_top_LEFT (1)", "FACE_ext_top_LEFT (2)", "FACE_int_BOTTOM (1)", "FACE_int_BOTTOM (2)", "FACE_int_TOP (1)", "FACE_int_TOP (2)", "FACE_int_MIDDLE (1)", "FACE_int_MIDDLE (2)"];
 const PANEL_EXT=[1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0];
 const SECTOR_RX=/ext_top|int_TOP|int_MIDDLE/;
-const isAct=i=>st.shape!=='sector'||SECTOR_RX.test(PANEL_NAMES[i]);
+const isAct=i=>st.shape==='full'||SECTOR_RX.test(PANEL_NAMES[i]);
 const actIdx=()=>PANEL_NAMES.map((_,i)=>i).filter(isAct);
 const PANEL_ADD=Object.fromEntries(OPTS[1].choices.map(c=>[c.v,c.add/21]));
 const PWORD={mirror:'mirror',clear:'clear',smoked:'smoked',mesh:'hex mesh',paper:'paper',none:'removed'};
@@ -413,7 +414,7 @@ const colWords=()=>{const u=usedCols();return new Set(u).size===1?col(u[0]).labe
 const buildName=()=>`${pick('frame').label} rods, ${panelPhrase()}, ${pick('leds').label}, ${colWords()}${st.mount==='hang'?', hanging':''}`;
 const colLines=()=>usedCols().map((v,i)=>`${nLed()>1?(i+1)+' · '+LEDNAMES[i]:'LED'}: ${col(v).label}`);
 
-const NOTES={'shape:full':'The whole three-legged star','shape:sector':'Just the top: smaller, 12 panels','mount:stand':'Stands on its base','mount:hang':'Hangs from one pendant cord','frame:black':'Matte, disappears in the dark','frame:steel':'Bare metal, soft sheen','frame:oak':'Warm mid-brown wood','frame:walnut':'Deep, dark wood','frame:clearacr':'Glassy, carries light along the rods','frame:smokeacr':'Tinted and moody','panels:mirror':'Bounces light back inside','panels:clear':'Shows the LED as an object','panels:smoked':'Dims and warms the light','panels:mesh':'Patterned, see-through light','panels:paper':'Soft glow, hides the LED','panels:none':'Open face, bare light','leds:1':'One light in the centre','leds:4':'Centre plus one in each wing'};
+const NOTES={'shape:full':'The whole three-legged star','shape:sector':'Just the top: smaller, 12 panels','shape:lander':'The top on three splayed legs','mount:stand':'Stands on its base','mount:hang':'Hangs from one pendant cord','frame:black':'Matte, disappears in the dark','frame:steel':'Bare metal, soft sheen','frame:oak':'Warm mid-brown wood','frame:walnut':'Deep, dark wood','frame:clearacr':'Glassy, carries light along the rods','frame:smokeacr':'Tinted and moody','panels:mirror':'Bounces light back inside','panels:clear':'Shows the LED as an object','panels:smoked':'Dims and warms the light','panels:mesh':'Patterned, see-through light','panels:paper':'Soft glow, hides the LED','panels:none':'Open face, bare light','leds:1':'One light in the centre','leds:4':'Centre plus one in each wing'};
 const STEP={shape:1,mount:2,frame:3,panels:4,leds:5};
 const fmtAdd=a=>a>0?'+ '+eur(a):a<0?'− '+eur(-a):'Included';
 $('opts').innerHTML=OPTS.map(o=>`<fieldset id="fs-${o.id}"><legend><span class="lt"><i class="sn">${STEP[o.id]}</i>${o.name}</span><span id="lg-${o.id}"></span></legend><div class="choices">${o.choices.map(c=>`<div class="choice"><input type="radio" name="${o.id}" id="opt-${o.id}-${c.v}" value="${c.v}"><label for="opt-${o.id}-${c.v}"><span class="sw" style="background:${c.sw}"></span><span class="cname">${c.label}</span><span class="cnote">${NOTES[o.id+':'+c.v]||''}</span><span class="cadd">${fmtAdd(c.add)}</span></label></div>`).join('')}</div></fieldset>`).join('');
@@ -553,7 +554,7 @@ function glowTex(){const c=document.createElement('canvas');c.width=c.height=128
 async function start(){
  if(!window.THREE){msg.textContent='The 3D viewer could not load.';return}
  PAPER_BASE=new THREE.Color(.26,.25,.23);
- const parts=await loadModel('model.txt');let sparts=null,sLoading=false;const smesh={};let lastShape=null;
+ const parts=await loadModel('model.txt');const SHP={full:{y:0,t:18,th:40,d:120},sector:{y:-15.2,t:14,th:32,d:88,file:'model_sector.txt?b=1'},lander:{y:-7.3,t:17,th:36,d:110,file:'model_lander.txt?b=2'}};const sparts={},smesh={sector:{},lander:{}},sLoading={};let lastShape=null;
  const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
  const scene=new THREE.Scene();
@@ -584,7 +585,8 @@ async function start(){
  const cables=new THREE.Group();rig.add(cables);{const cm=new THREE.MeshStandardMaterial({color:0x151517,metalness:0,roughness:.85});const c=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,160,12),cm);c.position.set(0,14.3-80,0);cables.add(c);}
  const mesh={};for(const k in parts){mesh[k]=new THREE.Mesh(parts[k]);rig.add(mesh[k])}
  mesh.holder&&(mesh.holder.material=M.holder);
- const loadSector=async()=>{if(sparts||sLoading)return;sLoading=true;try{sparts=await loadModel('model_sector.txt?b=1');for(const k in sparts){smesh[k]=new THREE.Mesh(sparts[k]);smesh[k].visible=false;rig.add(smesh[k])}msg.textContent='';api.apply()}catch(e){msg.textContent='The sector model could not load ('+e.message+').'}sLoading=false};
+ const loadShape=async sh=>{if(sparts[sh]||sLoading[sh])return;sLoading[sh]=true;try{const ps=await loadModel(SHP[sh].file);for(const k in ps){smesh[sh][k]=new THREE.Mesh(ps[k]);smesh[sh][k].visible=false;rig.add(smesh[sh][k])}sparts[sh]=ps;msg.textContent='';api.apply()}catch(e){msg.textContent='That shape could not load ('+e.message+').'}sLoading[sh]=false};
+ const cur=()=>st.shape==='full'?mesh:smesh[st.shape];
  const panels=Object.keys(mesh).filter(k=>k.startsWith('panel:')).map(k=>mesh[k]);
  const lineMat=new THREE.LineBasicMaterial({color:0xffc977,depthTest:false,transparent:true});
  const edges=panels.map(m=>{const l=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,30),lineMat);l.visible=false;l.renderOrder=10;rig.add(l);return l});
@@ -594,7 +596,7 @@ async function start(){
  const diff=panels.map(()=>({paper:M.panel.paper.clone(),smoked:M.panel.smoked.clone()}));let glow=panels.map(()=>new THREE.Color(0,0,0));
  const pickables=[...panels,mesh.tube,mesh.node,mesh.spacer].filter(Boolean);
  const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
- const hit=e=>{const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);const act=panels.filter((m,i)=>isAct(i)),fr=st.shape==='sector'?[smesh.tube,smesh.node,smesh.spacer]:[mesh.tube,mesh.node,mesh.spacer];const h=ray.intersectObjects(view==='inner'?act.filter(m=>!PANEL_EXT[panels.indexOf(m)]):[...act,...fr.filter(Boolean)],false)[0];return h?panels.indexOf(h.object):-1};
+ const hit=e=>{const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);const act=panels.filter((m,i)=>isAct(i)),fr=[cur().tube,cur().node,cur().spacer];const h=ray.intersectObjects(view==='inner'?act.filter(m=>!PANEL_EXT[panels.indexOf(m)]):[...act,...fr.filter(Boolean)],false)[0];return h?panels.indexOf(h.object):-1};
  let down=null,hov=-1;
  const setHov=i=>{if(hov>=0)edges[hov].visible=false;hov=i;if(i>=0)edges[i].visible=true;cv.style.cursor=i>=0?'pointer':''};
  cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
@@ -608,25 +610,25 @@ async function start(){
  const setEnv=k=>{curEnv=k;const E=ENVS[k];scene.environment=envTex(renderer,k);stage.style.background=E.bg;stage.dataset.ui=E.ui;hemi.color.setHex(E.hemi[0]);hemi.groundColor.setHex(E.hemi[1]);hemi.intensity=E.hemi[2];key.color.setHex(E.key[0]);key.intensity=E.key[1];ground.visible=E.ground!=null;if(E.ground!=null)ground.material.color.setHex(E.ground);shadow.material.opacity=E.shadow;renderer.toneMappingExposure=1};
  setEnv($('envsel').value);$('envsel').addEventListener('change',e=>setEnv(e.target.value));
  const ht=hotTex(),gt=glowTex(),ledGroup=new THREE.Group();rig.add(ledGroup);let leds=[];
- api={photoData(){const P={},src=st.shape==='sector'&&sparts?{...parts,...sparts}:parts;for(const k in src){const g=src[k];P[k]={pos:g.attributes.position.array,normal:g.attributes.normal.array,uv:g.attributes.uv?g.attributes.uv.array:null}}
+ api={photoData(){const P={},src=st.shape!=='full'&&sparts[st.shape]?{...parts,...sparts[st.shape]}:parts;for(const k in src){const g=src[k];P[k]={pos:g.attributes.position.array,normal:g.attributes.normal.array,uv:g.attributes.uv?g.attributes.uv.array:null}}
   const names=Object.keys(mesh).filter((k,i)=>k.startsWith('panel:'));
   const ledsD=LEDS[st.leds].map((p,i)=>{const lc=col(st.colors[i]),wh=lc.v==='warm'||lc.v==='cool',sat=new THREE.Color(lc.hex);if(!wh){const h={};sat.getHSL(h);sat.setHSL(h.h,1,.5)}return{p,n:LEDN[st.leds][i],hex:'#'+sat.getHexString()}});
-  return{parts:P,panelNames:names,pmat:names.map((_,i)=>!isAct(i)?'none':st.pmode==='all'?st.panels:st.pmats[i]),rigY:st.shape==='sector'?-15.2:0,borders:frames.map(f=>f.geometry.attributes.position.array),frame:st.frame,leds:ledsD,hang:st.mount==='hang',cam:{pos:cam.position.toArray(),target:ctl.target.toArray(),fov:cam.fov},env:curEnv,hexImage:hexT.image,aspect:stage.clientWidth/stage.clientHeight,ledPower:mode==='off'?0:1}},
+  return{parts:P,panelNames:names,pmat:names.map((_,i)=>!isAct(i)?'none':st.pmode==='all'?st.panels:st.pmats[i]),rigY:SHP[st.shape].y,borders:frames.map(f=>f.geometry.attributes.position.array),frame:st.frame,leds:ledsD,hang:st.mount==='hang',cam:{pos:cam.position.toArray(),target:ctl.target.toArray(),fov:cam.fov},env:curEnv,hexImage:hexT.image,aspect:stage.clientWidth/stage.clientHeight,ledPower:mode==='off'?0:1}},
   render(){const r=stage.getBoundingClientRect(),W=2400,H=Math.round(W*r.height/r.width),pr=renderer.getPixelRatio();setHov(-1);
   renderer.setPixelRatio(1);renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();ctl.update();renderer.render(scene,cam);const url=cv.toDataURL('image/png');renderer.setPixelRatio(pr);fit();
   return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),g=x.createRadialGradient(W/2,H*.28,0,W/2,H*.28,Math.max(W,H)*.85);for(const[o,cl]of ENVS[curEnv].paint)g.addColorStop(o,cl);x.fillStyle=g;x.fillRect(0,0,W,H);x.drawImage(im,0,0);
    const fs=Math.round(W*.017);x.fillStyle='rgba(236,235,230,.92)';x.font=`500 ${fs*1.25}px Archivo,sans-serif`;x.fillText('Triangle light sculpture',fs*2,H-fs*3.6);x.fillStyle='rgba(236,235,230,.6)';x.font=`400 ${fs}px Archivo,sans-serif`;x.fillText('Im Ef · '+buildName(),fs*2,H-fs*2);
    c.toBlob(b=>b?res(b):rej(new Error('no image')),'image/jpeg',.93)};im.onerror=rej;im.src=url})},
   apply(){
-  const sec=st.shape==='sector';if(sec&&!sparts){loadSector();msg.textContent='Loading the sector…'}
-  for(const set of[mesh,smesh]){set.tube&&(set.tube.material=M.frame[st.frame]);set.node&&(set.node.material=M.node);set.spacer&&(set.spacer.material=M.node)}
-  for(const k of['tube','node','spacer']){mesh[k]&&(mesh[k].visible=!sec);smesh[k]&&(smesh[k].visible=sec)}
+  const sh=st.shape,S=SHP[sh];if(sh!=='full'&&!sparts[sh]){loadShape(sh);msg.textContent='Loading that shape…'}
+  for(const set of[mesh,smesh.sector,smesh.lander]){set.tube&&(set.tube.material=M.frame[st.frame]);set.node&&(set.node.material=M.node);set.spacer&&(set.spacer.material=M.node)}
+  for(const k of['tube','node','spacer']){mesh[k]&&(mesh[k].visible=sh==='full');for(const n of['sector','lander'])smesh[n][k]&&(smesh[n][k].visible=sh===n)}
   const inner=st.pmode==='mix'&&view==='inner';
   panels.forEach((m,i)=>{const v=st.pmode==='all'?st.panels:st.pmats[i];m.visible=isAct(i)&&(v!=='none'||(inner&&PANEL_EXT[i]));frames[i].visible=isAct(i)&&v==='mesh'&&!(inner&&PANEL_EXT[i]);m.material=inner&&PANEL_EXT[i]?M.ghost:v==='paper'||v==='smoked'?diff[i][v]:(M.panel[v]||M.ghost)});
-  for(const set of[mesh,smesh])for(const k of['tube','node','spacer'])set[k]&&(set[k].material=inner?M.ghostFrame:set[k].material);
+  for(const set of[mesh,smesh.sector,smesh.lander])for(const k of['tube','node','spacer'])set[k]&&(set[k].material=inner?M.ghostFrame:set[k].material);
   if(st.pmode!=='mix'&&hov>=0)setHov(-1);
-  const hang=st.mount==='hang';rig.rotation.z=hang?Math.PI:0;rig.position.y=hang?62:sec?-15.2:0;cables.visible=hang;floor.visible=shadow.visible=!hang;{const dy=(hang?(sec?32:40):(sec?14:18))-ctl.target.y;ctl.target.y+=dy;cam.position.y+=dy}
-  if(lastShape!==st.shape){if(lastShape!==null){const d=cam.position.clone().sub(ctl.target);d.setLength(sec?88:120);cam.position.copy(ctl.target).add(d)}lastShape=st.shape}
+  const hang=st.mount==='hang';rig.rotation.z=hang?Math.PI:0;rig.position.y=hang?62:S.y;cables.visible=hang;floor.visible=shadow.visible=!hang;{const dy=(hang?S.th:S.t)-ctl.target.y;ctl.target.y+=dy;cam.position.y+=dy}
+  if(lastShape!==st.shape){if(lastShape!==null){const d=cam.position.clone().sub(ctl.target);d.setLength(S.d);cam.position.copy(ctl.target).add(d)}lastShape=st.shape}
   ledGroup.clear();const fc=new THREE.Color(0,0,0),pts=LEDS[st.leds];
   leds=pts.map((p,i)=>{const lc=col(st.colors[i]),wh=lc.v==='warm'||lc.v==='cool',sat=new THREE.Color(lc.hex);if(!wh){const h={};sat.getHSL(h);sat.setHSL(h.h,1,.5)}const hx=sat.clone().convertSRGBToLinear(),cx=sat.clone().lerp(new THREE.Color(0xffffff),wh?.6:.12).convertSRGBToLinear();fc.add(hx.clone().multiplyScalar(1/pts.length));const nv=new THREE.Vector3(...LEDN[st.leds][i]).normalize(),pv=new THREE.Vector3(...p);const L=new THREE.SpotLight(hx,1,80,BEAM,.25,2);L.position.copy(pv).addScaledVector(nv,.4);L.target.position.copy(pv).addScaledVector(nv,10);
    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:ht,color:hx,opacity:.8,toneMapped:false,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,transparent:true}));s.renderOrder=20;s.position.copy(pv).addScaledVector(nv,.45);s.scale.set(3.4,3.4,1);
