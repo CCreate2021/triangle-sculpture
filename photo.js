@@ -6,9 +6,9 @@ import { ShapedAreaLight } from './lib/pt/objects/ShapedAreaLight.js';
 import { GradientEquirectTexture } from './lib/pt/textures/GradientEquirectTexture.js';
 
 const ENV = {
-	gallery: { top: '#2c2c33', bottom: '#060607', floor: '#141417', bg: '#0e0e11', amb: 0.8, key: '#ffffff', keyI: 1.6 },
-	living: { top: '#6a5038', bottom: '#1e150d', floor: '#4a2f1c', bg: '#33251a', amb: 0.9, key: '#ffc98a', keyI: 1.8 },
-	night: { top: '#0b0b0d', bottom: '#020202', floor: '#0d0d0f', bg: '#040405', amb: 0.08, key: '#ffffff', keyI: 0 },
+	gallery: { top: '#2c2c33', bottom: '#060607', floor: '#141417', bg: '#0e0e11', amb: 1.6, key: '#ffffff', keyI: 9 },
+	living: { top: '#6a5038', bottom: '#1e150d', floor: '#4a2f1c', bg: '#33251a', amb: 1.6, key: '#ffc98a', keyI: 9 },
+	night: { top: '#0b0b0d', bottom: '#020202', floor: '#0d0d0f', bg: '#040405', amb: 0.15, key: '#ffffff', keyI: 0 },
 };
 
 const P = ( o ) => new T.MeshPhysicalMaterial( o );
@@ -124,7 +124,7 @@ export function startPhoto( d, canvas, { onProgress, maxSamples = 500, ledPower 
 		const light = new ShapedAreaLight( col, 220 * ledPower, 2.1, 2.1 );
 		light.isCircular = true;
 		light.position.copy( p ).addScaledVector( n, 0.37 );
-		light.lookAt( light.position.clone().add( n ) );
+		light.lookAt( light.position.clone().add( n ) ); // lights face their target
 		rig.add( light );
 
 	}
